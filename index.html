@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Question</title>
+<meta name="description" content="There are two buttons. Only one of them works.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   blush   #FFE9F3   base wash
+   cotton  #FFF7FB   card surface
+   gum     #FF6FA5   primary
+   magenta #E5227D   deep accent / display
+   plum    #4A1533   text
+   gold    #FFC94D   selected highlight
+   ============================================================ */
+:root{
+  --blush:#FFE9F3; --cotton:#FFF7FB; --gum:#FF6FA5; --magenta:#E5227D;
+  --plum:#4A1533; --plum-soft:#8A557080; --gold:#FFC94D;
+  --card: rgba(255,247,251,.72);
+  --line: rgba(229,34,125,.16);
+  --shadow: 0 30px 70px -30px rgba(120,10,64,.45), 0 2px 0 rgba(255,255,255,.9) inset;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --t: .62s;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* class-based display rules outrank the UA style for [hidden] — restore it */
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  font-family:'Nunito',ui-rounded,system-ui,sans-serif;
+  color:var(--plum);
+  background:
+    radial-gradient(120% 90% at 15% 0%, #FFF3F8 0%, transparent 55%),
+    radial-gradient(100% 80% at 85% 100%, #FFC7DF 0%, transparent 60%),
+    linear-gradient(160deg,#FFE9F3 0%,#FFD3E6 55%,#FFC0DB 100%);
+  background-attachment:fixed;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 3D layer ---------- */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(80% 60% at 50% 45%, rgba(255,240,247,.72), rgba(255,225,239,.35) 70%, transparent);
+  opacity:0;transition:opacity .8s var(--ease)}
+body.calm #scrim{opacity:1}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;z-index:2;overflow:hidden}
+.screen{
+  position:absolute;inset:0;
+  /* no justify-content:center — it clips the top of overflowing content
+     beyond reach of the scrollbar. `margin:auto` on .card centres safely. */
+  display:flex;flex-direction:column;align-items:center;
+  padding:clamp(18px,4vw,40px) clamp(16px,5vw,32px);
+  overflow-y:auto;overscroll-behavior:contain;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate3d(0,26px,0) scale(.975);
+  transition:opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
+}
+.screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.screen.leaving{transform:translate3d(0,-26px,0) scale(.975)}
+
+/* ---------- card ---------- */
+.card{
+  width:min(720px,100%);
+  background:var(--card);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  backdrop-filter:blur(18px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:34px;
+  box-shadow:var(--shadow);
+  padding:clamp(26px,5vw,46px);
+  text-align:center;
+  margin:auto;
+}
+.card.wide{width:min(880px,100%);text-align:left}
+
+/* ---------- type ---------- */
+.eyebrow{
+  font-family:'Caveat',cursive;font-size:clamp(20px,3.4vw,26px);font-weight:600;
+  color:var(--magenta);opacity:.85;letter-spacing:.01em;
+}
+h1{
+  font-family:'Caprasimo',Georgia,serif;font-weight:400;
+  font-size:clamp(34px,7.2vw,62px);line-height:1.02;letter-spacing:-.015em;
+  color:var(--magenta);margin:.18em 0 .38em;
+  text-wrap:balance;
+}
+h1 .soft{color:var(--gum)}
+/* keep the emphasised phrase on one line so the highlight reads as a unit
+   (scoped to s2 only — the phrase on the phone screen is long and must wrap) */
+#s2 .soft{white-space:nowrap}
+.lede{font-size:clamp(15px,2.3vw,18.5px);line-height:1.55;color:#7A3559;max-width:46ch;margin-inline:auto}
+.card.wide .lede{margin-inline:0}
+.hand{font-family:'Caveat',cursive;font-size:clamp(19px,3vw,24px);color:#B4306E;line-height:1.3}
+.sect-label{
+  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gum);display:flex;align-items:center;gap:10px;margin:0 0 14px;
+}
+.sect-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:'Nunito',sans-serif;font-size:clamp(17px,2.6vw,20px);font-weight:800;
+  color:#fff;background:linear-gradient(170deg,#FF8FBB,#FF4E93 55%,#E5227D);
+  border:none;border-radius:999px;padding:.82em 1.9em;cursor:pointer;
+  box-shadow:0 14px 26px -12px rgba(229,34,125,.85), 0 1px 0 rgba(255,255,255,.6) inset;
+  transition:transform .34s var(--spring), box-shadow .34s var(--ease), filter .2s;
+  will-change:transform;
+}
+.btn:hover{transform:translateY(-3px) scale(1.035);box-shadow:0 22px 34px -14px rgba(229,34,125,.9), 0 1px 0 rgba(255,255,255,.6) inset}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn:disabled{filter:grayscale(.55) opacity(.55);cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{
+  background:transparent;color:var(--magenta);
+  box-shadow:0 0 0 2px var(--line) inset;font-weight:700;font-size:15px;padding:.6em 1.3em;
+}
+.btn.ghost:hover{box-shadow:0 0 0 2px rgba(229,34,125,.4) inset;transform:translateY(-2px)}
+:focus-visible{outline:3px solid var(--magenta);outline-offset:3px;border-radius:999px}
+
+.row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:30px}
+#noSlot{display:inline-block;width:118px;height:56px}
+
+#no{
+  position:fixed;z-index:60;
+  font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;
+  color:var(--magenta);background:var(--cotton);
+  border:2px solid var(--line);border-radius:999px;
+  padding:.78em 1.7em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 10px 24px -14px rgba(120,10,64,.6);
+  transition:left .42s var(--spring), top .42s var(--spring), transform .42s var(--spring), opacity .4s var(--ease);
+  opacity:0;pointer-events:none;
+}
+#no.live{opacity:1;pointer-events:auto}
+#no.fled{transform:rotate(var(--tilt,0deg)) scale(var(--shrink,1))}
+#no.surrender{background:linear-gradient(170deg,#FFD9E9,#FFB9D6);border-color:transparent}
+
+/* ---------- chips ---------- */
+.grid{display:grid;gap:10px}
+.qtimes{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.qtimes .top{font-size:17px}
+.qtimes .sub{display:block;font-size:13px;font-weight:700;opacity:.62;margin-top:2px}
+.linky{
+  display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
+  font-family:'Caveat',cursive;font-size:19px;color:#B4306E;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-thickness:1px;padding:4px 8px;
+}
+.linky:hover{color:var(--magenta)}
+.times{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));max-height:250px;overflow-y:auto;padding:4px 6px 4px 2px;
+  -webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.picks{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+.quick{display:flex;gap:9px;flex-wrap:wrap}
+
+.chip{
+  font:inherit;text-align:left;cursor:pointer;
+  background:rgba(255,255,255,.62);
+  border:1.5px solid rgba(229,34,125,.14);
+  border-radius:18px;padding:11px 13px;color:var(--plum);
+  transition:transform .3s var(--spring), background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+  opacity:0;transform:translateY(10px);
+  animation:pop .5s var(--ease) forwards;animation-delay:calc(var(--i,0) * 18ms);
+}
+@keyframes pop{to{opacity:1;transform:none}}
+.chip:hover{transform:translateY(-3px);background:#fff;border-color:rgba(229,34,125,.34)}
+.chip{display:flex;align-items:center;gap:9px;text-align:left}
+.chip .em{font-size:21px;line-height:1;flex:none}
+.chip .nm{font-weight:800;font-size:14.5px;line-height:1.2}
+.chip .note{font-family:'Caveat',cursive;font-size:16.5px;color:#A8517F;display:block;margin-top:1px;line-height:1.15}
+.chip.on{
+  background:linear-gradient(170deg,#FF8FBB,#FF4E93);color:#fff;border-color:transparent;
+  box-shadow:0 12px 24px -14px rgba(229,34,125,.95);
+}
+.chip.on .note{color:rgba(255,255,255,.92)}
+.chip.time{display:block;text-align:center;padding:9px 8px}
+.chip.time .top{display:block;font-size:16px;font-weight:800}
+.chip.time .note{font-size:14.5px;margin-top:1px}
+.chip.q{display:flex;justify-content:center;padding:8px 15px;border-radius:999px;
+  font-weight:800;font-size:14.5px;animation:none;opacity:1;transform:none}
+
+input[type=date],input[type=tel],textarea{
+  font:inherit;width:100%;color:var(--plum);
+  background:rgba(255,255,255,.72);border:1.5px solid rgba(229,34,125,.16);
+  border-radius:16px;padding:13px 15px;transition:border-color .25s,background .25s;
+}
+input[type=date]:focus,input[type=tel]:focus,textarea:focus{outline:none;border-color:var(--gum);background:#fff}
+#phone{
+  margin-top:6px;text-align:center;letter-spacing:.04em;
+  font-size:clamp(20px,4.4vw,27px);font-weight:800;padding:16px 18px;border-radius:20px;
+}
+#phone::placeholder{font-weight:600;letter-spacing:0;font-size:.72em}
+#phone.bad{border-color:#E5227D;background:#fff}
+.err{
+  font-family:'Caveat',cursive;font-size:19px;color:var(--magenta);
+  margin-top:8px;text-align:center;
+}
+textarea{min-height:82px;resize:vertical;line-height:1.5}
+::placeholder{color:#C08AA6}
+
+.block{margin-top:26px}
+.foot{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:30px;flex-wrap:wrap}
+.hint{font-family:'Caveat',cursive;font-size:19px;color:#B4306E;opacity:.9}
+
+/* ---------- progress ---------- */
+#prog{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:rgba(255,255,255,.35)}
+#prog i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;
+  background:linear-gradient(90deg,#FF8FBB,#E5227D);transition:width .8s var(--ease)}
+
+/* ---------- receipt ---------- */
+.receipt{background:rgba(255,255,255,.6);border:1px dashed rgba(229,34,125,.35);border-radius:22px;padding:22px 24px;text-align:left;margin-top:22px}
+.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:baseline}
+.receipt dt{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gum);white-space:nowrap}
+.receipt dd{font-weight:700;font-size:16px;line-height:1.45}
+.setup{margin-top:18px;font-size:13px;background:#FFF4D6;border:1px solid #F0CE7A;color:#6B4B00;border-radius:14px;padding:11px 14px;text-align:left;display:none}
+.setup code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px;font-size:12px}
+
+@media (max-width:560px){
+  .card{border-radius:26px}
+  .row{gap:12px}
+  #noSlot{width:100px;height:50px}
+  .times{max-height:230px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.12s !important}
+  .chip{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="scrim" aria-hidden="true"></div>
+<div id="prog" aria-hidden="true"><i></i></div>
+
+<main id="stage">
+
+  <!-- ============ 1 · THE ASK ============ -->
+  <section class="screen active" id="s1">
+    <div class="card">
+      <h1>Will you go out <span class="soft">with me?</span></h1>
+      <div class="row">
+        <button class="btn" id="yes">Yes 💗</button>
+        <span id="noSlot" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 · THE REACTION ============ -->
+  <section class="screen" id="s2">
+    <div class="card">
+      <h1>You said <span class="soft">yes.</span></h1>
+      <div class="row"><button class="btn" id="okok">Okay Okay..</button></div>
+    </div>
+  </section>
+
+  <!-- ============ 3 · THE WHEN ============ -->
+  <section class="screen" id="s3">
+    <div class="card wide">
+      <h1>When are <span class="soft">you free?</span></h1>
+
+      <div class="block">
+        <p class="sect-label">Day</p>
+        <input type="date" id="date" aria-label="Date">
+        <div class="quick" style="margin-top:11px" id="quick"></div>
+      </div>
+
+      <div class="block">
+        <p class="sect-label">Time</p>
+        <div class="grid qtimes" id="qtimes" role="group" aria-label="Time"></div>
+        <button type="button" class="linky" id="moreTimes" aria-expanded="false">or pick an exact time</button>
+        <div class="grid times" id="times" role="group" aria-label="All times" hidden></div>
+      </div>
+
+      <div class="foot">
+        <span class="hint" id="whenHint">pick a day and a time</span>
+        <button class="btn" id="toActs" disabled>Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 · THE WHAT ============ -->
+  <section class="screen" id="s4">
+    <div class="card wide">
+      <h1>What are <span class="soft">we eating?</span></h1>
+
+      <div class="block">
+        <div class="grid picks" id="foods" role="group" aria-label="Food"></div>
+      </div>
+
+      <div class="foot">
+        <button class="btn ghost" id="backWhen">← Back</button>
+        <button class="btn" id="toPhone">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 · THE NUMBER ============ -->
+  <section class="screen" id="s5">
+    <div class="card">
+      <h1>I don't have <span class="soft">your number.</span></h1>
+      <input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="18"
+             placeholder="10-digit number" aria-label="Your phone number"
+             aria-describedby="phoneErr">
+      <p class="err" id="phoneErr" role="alert" hidden></p>
+      <div class="foot" style="justify-content:center">
+        <button class="btn ghost" id="backWhat">← Back</button>
+        <button class="btn" id="send" disabled>Lock it in 💖</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 · IT'S OFFICIAL ============ -->
+  <section class="screen" id="s6">
+    <div class="card">
+      <h1>It's <span class="soft">official.</span></h1>
+      <div class="receipt">
+        <dl id="receipt"></dl>
+      </div>
+      <p class="hand" style="margin-top:18px">I've already been told. 💗</p>
+      <div class="setup" id="setup"></div>
+    </div>
+  </section>
+
+</main>
+
+<button id="no" tabindex="-1" aria-hidden="true">No</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   ⚙️  SETUP — paste your Web3Forms access key here.
+   Get one free in 60 seconds at https://web3forms.com  (no signup:
+   enter your email, they mail you the key). Everything she picks
+   lands in your inbox the moment she taps "Lock it in".
+   ══════════════════════════════════════════════════════════════ */
+const ACCESS_KEY = "PASTE_YOUR_WEB3FORMS_ACCESS_KEY_HERE";
+const HER_NAME   = "";   // optional, e.g. "Ananya" — used in the email subject
+/* ════════════════════════════════════════════════════════════ */
+
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────────────────────── 3D HEART FIELD ───────────────────────── */
+const Hearts = (() => {
+  const cv = $('#bg');
+  let renderer, scene, cam, mesh, data = [], count = 0, raf = 0;
+  let spin = 1, camZ = 17, camZTarget = 17;
+  const mouse = { x:0, y:0 }, camPos = { x:0, y:0 };
+  let q, sc, mat4;                       // scratch objects, created once THREE is confirmed
+  const rnd = (a,b) => a + Math.random()*(b-a);
+
+  function build(){
+    if (typeof THREE === 'undefined') return false;
+    q = new THREE.Quaternion(); sc = new THREE.Vector3(); mat4 = new THREE.Matrix4();
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference:'high-performance' });
+    } catch(e){ return false; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setSize(innerWidth, innerHeight);
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xFFD3E6, 16, 48);
+    cam = new THREE.PerspectiveCamera(52, innerWidth/innerHeight, 0.1, 120);
+    cam.position.z = camZ;
+
+    // classic heart silhouette, extruded and bevelled into candy
+    const h = new THREE.Shape();
+    h.moveTo(5,5);
+    h.bezierCurveTo(5,5,4,0,0,0);
+    h.bezierCurveTo(-6,0,-6,7,-6,7);
+    h.bezierCurveTo(-6,11,-3,15.4,5,19);
+    h.bezierCurveTo(12,15.4,16,11,16,7);
+    h.bezierCurveTo(16,7,16,0,10,0);
+    h.bezierCurveTo(7,0,5,5,5,5);
+    const geo = new THREE.ExtrudeGeometry(h, {
+      depth:5, bevelEnabled:true, bevelSegments:3, bevelSize:1.4, bevelThickness:1.4, curveSegments:12
+    });
+    geo.rotateZ(Math.PI); geo.center(); geo.scale(.052,.052,.052);
+
+    const mat = new THREE.MeshPhongMaterial({ shininess:95, specular:0xffffff });
+
+    count = innerWidth < 700 ? 58 : 115;
+    mesh = new THREE.InstancedMesh(geo, mat, count);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+
+    const palette = [0xFF6FA5,0xE5227D,0xFF9CC4,0xFFB3D4,0xFF4E93,0xFFD9E9].map(c => new THREE.Color(c));
+    const c = new THREE.Color();
+    for (let i=0;i<count;i++){
+      data.push({
+        p: new THREE.Vector3(rnd(-19,19), rnd(-13,13), rnd(-26,5)),
+        v: new THREE.Vector3(rnd(-.09,.09), rnd(.16,.5), rnd(-.05,.05)),
+        j: new THREE.Vector3(),                       // impulse
+        // biased to face the camera so they read as hearts, tumbling mostly in-plane
+        r: new THREE.Euler(rnd(-.5,.5), rnd(-.6,.6), rnd(0,6.28)),
+        w: new THREE.Vector3(rnd(-.12,.12), rnd(-.16,.16), rnd(-.5,.5)),
+        s: rnd(.34,1.35), ph: rnd(0,6.28)
+      });
+      c.copy(palette[(Math.random()*palette.length)|0]);
+      mesh.setColorAt(i, c);
+    }
+    mesh.instanceColor.needsUpdate = true;
+    scene.add(mesh);
+
+    scene.add(new THREE.AmbientLight(0xFFE0EE, .85));
+    const key = new THREE.DirectionalLight(0xffffff, .95); key.position.set(4,7,10); scene.add(key);
+    const rim = new THREE.PointLight(0xFF2E86, 1.35, 70); rim.position.set(-10,-5,8); scene.add(rim);
+    return true;
+  }
+
+  let t = 0, last = performance.now();
+
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    let dt = Math.min((now - last)/1000, .05); last = now; t += dt;
+
+    camZ += (camZTarget - camZ) * Math.min(dt*2.2, 1);
+    camPos.x += (mouse.x*2.6 - camPos.x) * Math.min(dt*2.5, 1);
+    camPos.y += (mouse.y*1.7 - camPos.y) * Math.min(dt*2.5, 1);
+    cam.position.set(camPos.x, camPos.y, camZ);
+    cam.lookAt(0,0,0);
+
+    for (let i=0;i<count;i++){
+      const d = data[i];
+      if (!REDUCED){
+        d.p.addScaledVector(d.v, dt).addScaledVector(d.j, dt);
+        d.p.x += Math.sin(t*.55 + d.ph) * dt * .35;
+        d.j.multiplyScalar(1 - Math.min(dt*2.4, .9));
+        d.r.x += d.w.x*dt*spin; d.r.y += d.w.y*dt*spin; d.r.z += d.w.z*dt*spin;
+        if (d.p.y >  14) { d.p.y = -14; d.p.x = rnd(-19,19); d.p.z = rnd(-26,5); }
+        if (d.p.y < -15)   d.p.y =  14;
+        if (d.p.z >  9)  { d.p.z = -26; d.p.y = rnd(-13,13); }
+        if (Math.abs(d.p.x) > 24) d.p.x *= -.98;
+      }
+      q.setFromEuler(d.r); sc.setScalar(d.s);
+      mat4.compose(d.p, q, sc);
+      mesh.setMatrixAt(i, mat4);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    spin += (1 - spin) * Math.min(dt*1.4, 1);
+    renderer.render(scene, cam);
+  }
+
+  function resize(){
+    if (!renderer) return;
+    cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  }
+
+  return {
+    start(){
+      if (!build()) { cv.style.display = 'none'; return; }
+      addEventListener('resize', resize, { passive:true });
+      addEventListener('pointermove', e => {
+        mouse.x = (e.clientX/innerWidth - .5) * 2;
+        mouse.y = -(e.clientY/innerHeight - .5) * 2;
+      }, { passive:true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(raf);
+        else { last = performance.now(); raf = requestAnimationFrame(frame); }
+      });
+      raf = requestAnimationFrame(frame);
+    },
+    /* shove every heart outward from the centre — used on YES */
+    burst(power = 26){
+      if (!mesh || REDUCED) return;
+      spin = 5.5;
+      for (const d of data){
+        const dir = d.p.clone(); if (dir.lengthSq() < .01) dir.set(rnd(-1,1),rnd(-1,1),rnd(-1,1));
+        dir.normalize();
+        d.j.addScaledVector(dir, power * (.55 + Math.random()));
+        d.j.z += 10 + Math.random()*14;   // toward the camera
+      }
+    },
+    depth(z){ camZTarget = z; }
+  };
+})();
+Hearts.start();
+
+/* ───────────────────────── SCREENS ───────────────────────── */
+const SCREENS = ['s1','s2','s3','s4','s5','s6'];
+const MOOD    = { s1:17, s2:10.5, s3:20, s4:20, s5:15, s6:13 };
+let current = 's1';
+
+function go(id){
+  if (id === current) return;
+  const from = $('#'+current), to = $('#'+id);
+  from.classList.add('leaving'); from.classList.remove('active');
+  setTimeout(() => from.classList.remove('leaving'), 700);
+  to.classList.add('active');
+  to.scrollTop = 0;
+  current = id;
+  Hearts.depth(MOOD[id]);
+  document.body.classList.toggle('calm', ['s3','s4','s5'].includes(id));
+  $('#prog i').style.width = ((SCREENS.indexOf(id)+1)/SCREENS.length*100) + '%';
+  $('#no').classList.toggle('live', id === 's1');
+  const h = $('h1', to); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+}
+$('#prog i').style.width = '20%';
+
+/* ───────────────────── 1 · THE COWARDLY NO ───────────────────── */
+const noBtn = $('#no'), slot = $('#noSlot'), yesBtn = $('#yes');
+/* stays plain "No" the whole chase; only the final, surrendered label changes */
+const LABELS = [...Array(14).fill('No'), 'fine 🙄'];
+let dodges = 0, docked = true;
+
+function dock(){
+  const r = slot.getBoundingClientRect();
+  noBtn.style.left = (r.left + r.width/2 - noBtn.offsetWidth/2) + 'px';
+  noBtn.style.top  = (r.top + r.height/2 - noBtn.offsetHeight/2) + 'px';
+}
+/* keep it on screen when the viewport changes (rotation, keyboard, resize) —
+   otherwise a fled button can strand itself outside the viewport for good */
+function reflow(){
+  if (docked) { dock(); return; }
+  const pad = 14, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const x = Math.min(Math.max(parseFloat(noBtn.style.left) || pad, pad), Math.max(pad, innerWidth  - w - pad));
+  const y = Math.min(Math.max(parseFloat(noBtn.style.top)  || pad, pad), Math.max(pad, innerHeight - h - pad));
+  noBtn.style.left = x + 'px';
+  noBtn.style.top  = y + 'px';
+}
+addEventListener('resize', reflow, { passive:true });
+addEventListener('load', () => { reflow(); noBtn.classList.add('live'); });
+setTimeout(() => { reflow(); noBtn.classList.add('live'); }, 150);
+if (document.fonts) document.fonts.ready.then(reflow);
+
+const GAVE_UP = () => dodges >= LABELS.length - 1;
+let lastFlee = 0;
+const cursor = { x: -999, y: -999 };
+
+function flee(){
+  if (GAVE_UP()) return;                      // it has surrendered — let her click it
+  const now = performance.now();
+  if (now - lastFlee < 200) return;           // pace the escalation so the labels land
+  lastFlee = now;
+  docked = false;
+  dodges++;
+  noBtn.classList.add('fled');
+
+  const pad = 14, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const maxX = Math.max(pad, innerWidth - w - pad), maxY = Math.max(pad, innerHeight - h - pad);
+  // land far from the CURSOR (not just from its old spot), or it re-triggers instantly
+  const safe = Math.min(innerWidth, innerHeight) * 0.45;
+  let x = pad, y = pad;
+  for (let i = 0; i < 30; i++){
+    x = pad + Math.random()*(maxX - pad);
+    y = pad + Math.random()*(maxY - pad);
+    if (Math.hypot(x + w/2 - cursor.x, y + h/2 - cursor.y) > safe) break;
+  }
+  noBtn.style.left = x + 'px';
+  noBtn.style.top  = y + 'px';
+  noBtn.style.setProperty('--tilt', (Math.random()*36 - 18).toFixed(1) + 'deg');
+  noBtn.style.setProperty('--shrink', Math.max(.62, 1 - dodges*0.026).toFixed(3));
+  noBtn.textContent = LABELS[Math.min(dodges, LABELS.length-1)];
+  yesBtn.style.transform = `scale(${(1 + Math.min(dodges,10)*0.02).toFixed(3)})`;
+
+  if (GAVE_UP()){
+    // The payoff has to be reachable — bring it back beside Yes, upright and calm.
+    // Yes settles to its normal size here so the docked No has room to sit clear of it.
+    noBtn.classList.add('surrender');
+    noBtn.classList.remove('fled');
+    docked = true;
+    yesBtn.style.transform = 'scale(1)';
+    requestAnimationFrame(dock);
+  }
+}
+
+noBtn.addEventListener('mouseenter', flee);
+noBtn.addEventListener('click', e => {
+  if (!GAVE_UP()) { e.preventDefault(); flee(); }
+  else accept();                                   // "fine, yes 🙄"
+});
+/* on touch there is no hover, so dodge on the press itself — before the tap lands */
+noBtn.addEventListener('touchstart', e => {
+  if (!GAVE_UP()){
+    e.preventDefault();
+    const t = e.touches[0];
+    if (t) { cursor.x = t.clientX; cursor.y = t.clientY; }
+    flee();
+  }
+}, { passive:false });
+
+/* Proximity dodge — it leaves before the cursor arrives.
+   Deliberately NOT armed until she has actually reached the button once:
+   fleeing unprompted just reads as a glitch, and the gag only lands if she
+   gets to touch it the first time. First contact must be a real hover or tap. */
+let pending = false;
+addEventListener('pointermove', e => {
+  cursor.x = e.clientX; cursor.y = e.clientY;
+  if (current !== 's1' || pending || GAVE_UP() || dodges === 0) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const r = noBtn.getBoundingClientRect();
+    const dx = Math.max(r.left - cursor.x, 0, cursor.x - r.right);
+    const dy = Math.max(r.top - cursor.y, 0, cursor.y - r.bottom);
+    if (Math.hypot(dx, dy) < 70) flee();
+  });
+}, { passive:true });
+
+function accept(){
+  Hearts.burst(30);
+  yesBtn.style.transform = 'scale(.9)';
+  setTimeout(() => go('s2'), 220);
+}
+yesBtn.addEventListener('click', accept);
+$('#okok').addEventListener('click', () => { Hearts.burst(9); go('s3'); });
+
+/* ───────────────────── 3 · WHEN ───────────────────── */
+const state = { date:'', time:'', foods:[], phone:'' };
+const dateEl = $('#date');
+const today = new Date(); today.setHours(0,0,0,0);
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+dateEl.min = iso(today);
+
+/* sparse on purpose — a note on every hour turned the grid into a wall of text */
+const HOUR_NOTE = { 3:'why', 6:'ambitious', 11:'brunch', 17:'golden hour ✨', 20:'romantic', 23:'bold' };
+const fmtTime = (h,m) => `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;
+
+const timesEl = $('#times'), qtimesEl = $('#qtimes');
+
+/* one tap covers almost every real answer — the 48-slot grid is opt-in below */
+const QUICK_TIMES = [
+  ['10:00','Morning'], ['12:30','Lunch'], ['16:00','Afternoon'],
+  ['18:00','Evening'], ['20:00','Dinner'], ['22:00','Late']
+];
+
+/* a single selection model across both grids, so they can never disagree */
+function setTime(v, btn){
+  $$('.chip.time').forEach(c => { c.classList.remove('on'); c.setAttribute('aria-pressed','false'); });
+  btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
+  state.time = v; checkWhen();
+}
+
+QUICK_TIMES.forEach(([v, label], i) => {
+  const [h,m] = v.split(':').map(Number);
+  const b = document.createElement('button');
+  b.type='button'; b.className='chip time'; b.style.setProperty('--i', i); b.dataset.v = v;
+  b.innerHTML = `<span class="top">${label}</span><span class="sub">${fmtTime(h,m)}</span>`;
+  b.setAttribute('aria-pressed','false');
+  b.addEventListener('click', () => setTime(v, b));
+  qtimesEl.appendChild(b);
+});
+
+let ti = 0;
+for (let h=0; h<24; h++) for (const m of [0,30]) {
+  const b = document.createElement('button');
+  b.type='button'; b.className='chip time'; b.style.setProperty('--i', ti++);
+  b.dataset.v = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  b.innerHTML = `<span class="top">${fmtTime(h,m)}</span>` +
+                (m===0 && HOUR_NOTE[h] ? `<span class="note">${HOUR_NOTE[h]}</span>` : '');
+  b.setAttribute('aria-pressed','false');
+  b.addEventListener('click', () => setTime(b.dataset.v, b));
+  timesEl.appendChild(b);
+}
+
+$('#moreTimes').addEventListener('click', e => {
+  const open = timesEl.hasAttribute('hidden');
+  timesEl.toggleAttribute('hidden', !open);
+  e.target.setAttribute('aria-expanded', open);
+  e.target.textContent = open ? 'never mind, keep it simple' : 'or pick an exact time';
+  if (open) requestAnimationFrame(() => {          // land on the evening, where hope lives
+    const evening = timesEl.querySelector('[data-v="18:00"]');
+    if (evening) timesEl.scrollTop = Math.max(0, evening.offsetTop - timesEl.offsetTop - 6);
+  });
+});
+
+const quickEl = $('#quick');
+[['Today',0],['Tomorrow',1],['This weekend',null]].forEach(([label, off]) => {
+  const b = document.createElement('button');
+  b.type='button'; b.className='chip q'; b.textContent = label;
+  b.addEventListener('click', () => {
+    const d = new Date(today);
+    if (off === null) { const add = (6 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + add); }
+    else d.setDate(d.getDate() + off);
+    dateEl.value = iso(d); state.date = dateEl.value; checkWhen();
+  });
+  quickEl.appendChild(b);
+});
+dateEl.addEventListener('change', () => { state.date = dateEl.value; checkWhen(); });
+
+function checkWhen(){
+  const ok = !!(state.date && state.time);
+  $('#toActs').disabled = !ok;
+  $('#whenHint').textContent = ok ? 'perfect. that is now in my calendar.'
+    : !state.date ? 'pick a day' : 'now pick a time';
+}
+$('#toActs').addEventListener('click', () => go('s4'));
+$('#backWhen').addEventListener('click', () => go('s3'));
+$('#toPhone').addEventListener('click', () => go('s5'));
+$('#backWhat').addEventListener('click', () => go('s4'));
+
+/* ───────────────────── 5 · THE NUMBER ───────────────────── */
+const phoneEl = $('#phone'), phoneErr = $('#phoneErr');
+
+/* Indian mobile numbers: exactly 10 digits, starting 6/7/8/9.
+   Accepts however she types it — +91, 0091, 91, a leading 0, spaces,
+   dashes, brackets — and reduces it to the 10-digit core. */
+function indianCore(raw){
+  const all = raw.replace(/\D/g, '');
+  let d = all.replace(/^0+/, '');                      // drop trunk / IDD zeros
+  if (!d) d = all;                                     // all zeros: keep them, so it fails as junk
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  return d;
+}
+
+/* Returns an error string, or '' when the number is good. */
+function phoneProblem(raw){
+  const s = raw.trim();
+  if (!s) return 'enter your number';
+  if (!/^\+?[\d\s().-]+$/.test(s)) return 'numbers only (a leading + is fine)';
+  const d = indianCore(s);
+  if (d.length < 10) return `10 digits — that's ${d.length}`;
+  if (d.length > 10) return `10 digits — that's ${d.length}`;
+  if (!/^[6-9]/.test(d)) return 'Indian numbers start with 6, 7, 8 or 9';
+  if (new Set(d).size === 1) return 'nice try';
+  return '';
+}
+
+/* +91 98765 43210 — tidy and tappable in your inbox */
+const prettyPhone = raw => {
+  const d = indianCore(raw);
+  return `+91 ${d.slice(0,5)} ${d.slice(5)}`;
+};
+
+function checkPhone({ reveal = false } = {}){
+  state.phone = phoneEl.value.trim();
+  const problem = phoneProblem(state.phone);
+  $('#send').disabled = !!problem;
+  phoneEl.setAttribute('aria-invalid', problem ? 'true' : 'false');
+  // only surface the message once she's done typing — nagging mid-entry is rude
+  const show = reveal && !!problem && state.phone !== '';
+  phoneErr.textContent = show ? problem : '';
+  phoneErr.toggleAttribute('hidden', !show);
+  phoneEl.classList.toggle('bad', show);
+}
+
+phoneEl.addEventListener('input',  () => checkPhone());
+phoneEl.addEventListener('blur',   () => checkPhone({ reveal:true }));
+phoneEl.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  checkPhone({ reveal:true });
+  if (!$('#send').disabled) $('#send').click();
+});
+
+/* ───────────────────── 4 · WHAT ───────────────────── */
+/* kept short on purpose — more than a handful and it stops being a nice
+   moment and starts being a form. */
+const FOODS = [
+  ['🍕','Pizza'],   ['🍛','Biryani'], ['🍝','Pasta'],
+  ['🍦','Dessert'], ['🤷','You pick']
+];
+function chips(host, items, bucket){
+  items.forEach(([em, name], i) => {
+    const b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.style.setProperty('--i', i);
+    b.innerHTML = `<span class="em">${em}</span><span class="nm">${name}</span>`;
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click', () => {
+      const on = b.classList.toggle('on');
+      b.setAttribute('aria-pressed', on);
+      const tag = `${em} ${name}`;
+      if (on) state[bucket].push(tag);
+      else state[bucket] = state[bucket].filter(v => v !== tag);
+      if (on) Hearts.burst(2.2);
+    });
+    host.appendChild(b);
+  });
+}
+chips($('#foods'), FOODS, 'foods');
+
+/* ───────────────────── 5 · SEND IT ───────────────────── */
+const prettyDate = v => {
+  const [y,m,d] = v.split('-').map(Number);
+  return new Date(y, m-1, d).toLocaleDateString(undefined,
+    { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+};
+const prettyTime = v => { const [h,m] = v.split(':').map(Number); return fmtTime(h,m); };
+
+$('#send').addEventListener('click', async () => {
+  const btn = $('#send');
+  btn.disabled = true; btn.textContent = 'Locking it in…';
+
+  const plan = {
+    when: `${prettyDate(state.date)} at ${prettyTime(state.time)}`,
+    phone: prettyPhone(state.phone),
+    food: state.foods.length ? state.foods.join(', ') : 'she left it up to me (terrifying)',
+    'no button dodges': dodges,
+  };
+
+  $('#receipt').innerHTML = `
+    <dt>When</dt><dd>${esc(plan.when)}</dd>
+    <dt>Eating</dt><dd>${esc(plan.food)}</dd>
+    <dt>You</dt><dd>${esc(plan.phone)}</dd>`;
+
+  Hearts.burst(34);
+  go('s6');
+  await deliver(plan);
+});
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* localStorage is unavailable in some contexts (private mode, sandboxed frames) */
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} },
+  del(k){ try { localStorage.removeItem(k); } catch {} }
+};
+
+async function deliver(plan){
+  const configured = ACCESS_KEY && !ACCESS_KEY.startsWith('PASTE_');
+  if (!configured){
+    console.warn('[PickTheDate] No Web3Forms access key set — nothing was emailed.');
+    const local = ['localhost','127.0.0.1',''].includes(location.hostname);
+    if (local){
+      $('#setup').style.display = 'block';
+      $('#setup').innerHTML = 'Setup note (only visible on localhost): no email was sent. Grab a free key at web3forms.com and paste it into <code>ACCESS_KEY</code> near the bottom of <code>index.html</code>.';
+    }
+    return;
+  }
+  const body = {
+    access_key: ACCESS_KEY,
+    subject: `💗 SHE SAID YES${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
+    from_name: 'Pick The Date',
+    ...(HER_NAME ? { name: HER_NAME } : {}),
+    ...plan
+  };
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', Accept:'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    store.del('ptd_pending');
+  } catch (err) {
+    console.warn('[PickTheDate] Delivery failed, queued for retry.', err);
+    store.set('ptd_pending', JSON.stringify(body));   // retried on next load
+  }
+}
+
+/* if the network died mid-yes, try again the next time the page opens */
+(async () => {
+  const queued = store.get('ptd_pending');
+  if (!queued) return;
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {
+      method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body: queued
+    });
+    if (r.ok) store.del('ptd_pending');
+  } catch {}
+})();
+</script>
+</body>
+</html>
