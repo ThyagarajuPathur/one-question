@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffebf4">
+<meta name="theme-color" content="#ffd5dd">
 <title>One Question</title>
 <meta name="description" content="There are two buttons. Only one of them works.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
@@ -11,44 +11,25 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Caveat:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   TOKENS
-   blush   #FFE9F3   base wash
-   cotton  #FFF7FB   card surface
-   gum     #FF6FA5   primary
-   magenta #E5227D   deep accent / display
-   plum    #4A1533   text
-   gold    #FFC94D   selected highlight
-   ============================================================ */
 :root{
-  --edge-top:#ffebf4; --edge-bottom:#ffc6de;
+  --edge-top:#ffd5dd; --edge-bottom:#ffb7c8;
   background-color:var(--edge-top);
-  --blush:#FFE9F3; --cotton:#FFF7FB; --gum:#FF6FA5; --magenta:#E5227D;
-  --plum:#4A1533; --plum-soft:#8A557080; --gold:#FFC94D;
-  --card: rgba(255,247,251,.72);
-  --line: rgba(229,34,125,.16);
-  --shadow: 0 30px 70px -30px rgba(120,10,64,.45), 0 2px 0 rgba(255,255,255,.9) inset;
+  --berry:#9c123e;
+  --petal:#ae2556;
+  --rim:1px solid #9c123e70;
+  --selected:#ab1043;
+  --control-bottom:max(14px,env(safe-area-inset-bottom,0px));
   --ease: cubic-bezier(.22,1,.36,1);
   --spring: cubic-bezier(.34,1.56,.64,1);
   --t: .62s;
-  /* the song is a full-screen background layer now (see #bgvid below) */
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-/* class-based display rules outrank the UA style for [hidden] — restore it */
 [hidden]{display:none !important}
 html,body{height:100%}
-/* Match the video's black edges after the plum scrim is applied. */
-html:has(body.has-bgvid){--edge-top:#1b0812;--edge-bottom:#1c0813}
-html:has(body.has-bgvid.calm){--edge-top:#260b1b;--edge-bottom:#260b1b}
-html:has(#s4.active){--edge-top:#321946;--edge-bottom:#fff7fb}
 body{
   font-family:'Nunito',ui-rounded,system-ui,sans-serif;
-  color:var(--plum);
-  background:
-    radial-gradient(120% 90% at 15% 0%, #FFF3F8 0%, transparent 55%),
-    radial-gradient(100% 80% at 85% 100%, #FFC7DF 0%, transparent 60%),
-    linear-gradient(160deg,#FFE9F3 0%,#FFD3E6 55%,#FFC0DB 100%) var(--edge-bottom);
-  background-attachment:fixed;
+  color:var(--berry);
+  background:radial-gradient(ellipse at 48% 44%,#fffdf3,#ffe8e3 45%,#ffa3bc);
   overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }
@@ -70,32 +51,20 @@ body{
   }
 }
 
-/* ---------- 3D layer + song background ----------
-   layer order: #bgvid (the clip) → #bg (hearts, faint over it) → #scrim → #stage */
-#bgvid{position:fixed;inset:0;z-index:0;overflow:hidden;background:#2A0E22;opacity:0;transition:opacity .9s var(--ease)}
-#bgvid video{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block;pointer-events:none}
-body.has-bgvid #bgvid{opacity:1}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;transition:opacity 1.2s var(--ease)}
-body.has-bgvid #bg{opacity:.18}   /* hearts dim to a sparkle over the clip; bursts still land */
-#scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(80% 60% at 50% 45%, rgba(255,240,247,.72), rgba(255,225,239,.35) 70%, transparent);
-  opacity:0;transition:opacity .8s var(--ease)}
-body.calm #scrim{opacity:1}
-/* over moving video the scrim turns plum: darker at the edges, calm screens darker still */
-body.has-bgvid #scrim{opacity:1;
-  background:
-    radial-gradient(75% 60% at 50% 45%, rgba(255,240,247,.30), transparent 70%),
-    linear-gradient(180deg, rgba(74,21,51,.36), rgba(74,21,51,.14) 32%, rgba(74,21,51,.12) 58%, rgba(74,21,51,.38))}
-body.has-bgvid.calm #scrim{
-  background:
-    radial-gradient(75% 60% at 50% 45%, rgba(255,240,247,.30), transparent 70%),
-    linear-gradient(180deg, rgba(74,21,51,.52), rgba(74,21,51,.34) 35%, rgba(74,21,51,.30) 60%, rgba(74,21,51,.52))}
+/* Keep the centre quiet so the floating hearts stay clear of the lettering. */
+#bg,#scrim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{display:block;transition:opacity 1s var(--ease)}
+body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transparent 25%,#0005 52%,#000 90%)}
+#scrim{background:radial-gradient(ellipse closest-side,#ffefe9 26%,transparent 95%);transition:opacity .5s}
+.fallback-hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fallback-hearts span{position:absolute;color:#ff79ae;line-height:1;transition:color 5s ease-in-out}
+.said-yes .fallback-hearts span:nth-child(2){color:#78baff}
 
 /* ---------- stage ---------- */
 /* clip, not hidden: a hidden box can still be scrolled by focus / scroll-into-view,
    which would shove every screen up under the song player, out of reach */
 #stage{position:fixed;inset:0;z-index:2;overflow:hidden;overflow:clip}
-.screen,.intro{
+.screen{
   position:absolute;inset:0;
   /* no justify-content:center — it clips the top of overflowing content
      beyond reach of the scrollbar. `margin:auto` on .card centres safely. */
@@ -107,121 +76,108 @@ body.has-bgvid.calm #scrim{
   transform:translate3d(0,26px,0) scale(.975);
   transition:opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
 }
-.screen.active,.intro:has(.active){opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
 .screen.leaving{transform:translate3d(0,-26px,0) scale(.975)}
+.celebrating #s1{opacity:0;transform:scale(.86);pointer-events:none;transition:.3s ease-in}
+.celebrating #scrim{opacity:0}
 
-/* ---------- over the clip: solidify surfaces just enough to stay readable ----------
-   scoped to body.has-bgvid, so s1 (before she answers) keeps the original airy card */
-body.has-bgvid .card{background:rgba(255,247,251,.88);
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
-body.has-bgvid .chip{background:rgba(255,255,255,.85)}
-body.has-bgvid :is(input[type=date],input[type=tel],textarea){background:rgba(255,255,255,.88)}
-body.has-bgvid .screen{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-/* Both messages size one frame. Only the contents fade when the video starts. */
-.intro{padding-block:80px}
-.intro .card{
-  display:grid;grid-template-columns:minmax(0,1fr);flex:none;
-  transition:background-color .65s var(--ease),backdrop-filter .65s var(--ease);
-}
-#s1,#s2{
-  position:static;grid-area:1/1;align-items:stretch;overflow:visible;
-  padding:0;transform:none;
-  transition:opacity .22s var(--ease),visibility 0s linear .22s;
-}
-/* Make the incoming heading focusable immediately, before the fade-in. */
-#s1.active,#s2.active{transition:opacity .22s var(--ease) .15s}
-.intro .row{margin-top:auto}
-#s1 h1,#reactNote{margin-bottom:30px}
-@media(max-height:500px){
-  .intro{padding-top:16px}
-  .intro .card{padding-block:22px}
-}
-/* a selected chip keeps its pink fill over the clip — without this the solidify
-   above (higher specificity than .chip.on) paints it white while its text
-   stays white, and the picked day looks blank */
-body.has-bgvid .chip.on{background:linear-gradient(170deg,#FF8FBB,#FF4E93);color:#fff;border-color:transparent}
+/* Keep the scrollable content clear of the music and video buttons. */
+#s2,#s3,#s5,#s6{bottom:calc(52px + var(--control-bottom));padding-bottom:8px}
+#stage[inert]{visibility:hidden}
+#stage[inert] .screen{visibility:hidden;transition:none}
 
-/* ---------- sound toggle — appears with the clip, bottom-right, always reachable ---------- */
-.bg-sound{
-  position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:45;
+/* The question sits directly among the hearts, like a handwritten note. */
+.letter{margin:auto;text-align:center;color:var(--berry);max-width:100%}
+.letter p,.salutation{font:600 clamp(34px,8.8vw,50px)/1.1 Caveat,cursive;transform:rotate(-7deg);margin-bottom:14px}
+.letter h1{
+  font-size:clamp(32px,min(12.5vw,16svh),90px);line-height:.99;letter-spacing:-.04em;
+  margin:0 0 .94em;
+}
+.letter h1 span{position:relative;display:block}
+.letter h1 svg,.pen svg{position:absolute;width:82%;top:101%;left:9%;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+  .active :is(.letter,.pen) path.underline{animation:underline .55s var(--ease) .25s backwards;stroke-dasharray:1}
+  @keyframes underline{from{stroke-dashoffset:1}}
+  .said-yes #media{animation:reveal .5s var(--ease) .32s backwards}
+  .said-yes #s2.active .mail{animation:unseal .65s var(--spring) both}
+  .said-yes #s2.active h1{animation:reveal .52s var(--ease) .12s both}
+  .said-yes #s2.active #reactNote{animation:reveal .52s var(--ease) .22s both}
+  .said-yes #s2.active .row{animation:reveal .52s var(--ease) .32s both}
+  @keyframes unseal{from{transform:scale(.35) rotate(12deg);opacity:0}}
+  @keyframes reveal{from{translate:0 18px;opacity:0}}
+}
+.pen{position:relative;display:inline-block}
+.btn svg{width:1em;margin-left:4px;vertical-align:-2px;fill:currentColor}
+
+/* One inline player for music and the optional landscape view. */
+#bgvid{
+  position:fixed;inset:0;margin:auto;z-index:4;
+  width:min(92vw,960px,calc((100dvh - 2 * (var(--control-bottom) + 62px)) * 16 / 9));
+  aspect-ratio:16/9;height:fit-content;pointer-events:none;visibility:hidden;
+}
+#bgVideo{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#160e1b;border-radius:16px;box-shadow:0 14px 42px #8e244534}
+#bgvid[aria-hidden="false"]{visibility:visible}
+#media{
+  position:fixed;z-index:5;bottom:var(--control-bottom);right:max(16px,env(safe-area-inset-right,0px));
   display:flex;align-items:center;gap:8px;
-  font:inherit;font-size:14px;font-weight:800;color:var(--magenta);
-  background:rgba(255,247,251,.92);border:1px solid var(--line);border-radius:999px;
-  padding:10px 16px;cursor:pointer;box-shadow:0 10px 24px -12px rgba(120,10,64,.55);
-  opacity:0;transform:translateY(8px);pointer-events:none;
-  transition:opacity .5s var(--ease),transform .5s var(--ease);
 }
-.bg-sound.show{opacity:1;transform:none;pointer-events:auto}
-.bg-sound svg{width:18px;height:18px;flex:none}
-.bg-sound .ic-on{display:none}
-.bg-sound[aria-pressed="true"] .ic-on{display:block}
-.bg-sound[aria-pressed="true"] .ic-off{display:none}
-.bg-sound.pulse{animation:pulseRing 1.6s var(--ease) 2}
-@keyframes pulseRing{from{box-shadow:0 10px 24px -12px rgba(120,10,64,.55),0 0 0 0 rgba(229,34,125,.45)}
-  to{box-shadow:0 10px 24px -12px rgba(120,10,64,.55),0 0 0 14px rgba(229,34,125,0)}}
+#media button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  font:800 13px Nunito,system-ui,sans-serif;color:var(--berry);
+  background:#fff8f4bb;border:1px solid #ac104436;border-radius:999px;
+  padding:9px 14px;cursor:pointer;
+}
+#media button:hover{background:#fff7f4}
+#media svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#media [aria-pressed=false] .ic-on,#media [aria-pressed=true] .ic-off{display:none}
+#media #playback{width:44px;padding:0}
+#stage[inert] ~ #media,body:has(#s4.active) #media{left:50%;right:auto;transform:translateX(-50%);width:max-content}
+#stage[inert] ~ #media button{padding-inline:11px}
+#mediaError{position:fixed;bottom:calc(var(--control-bottom) + 50px);left:0;width:100%;text-align:center;z-index:6;font-weight:800}
 
-/* ---------- card ---------- */
-.card{
-  width:min(720px,100%);
-  background:var(--card);
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);
-  backdrop-filter:blur(18px) saturate(1.5);
-  border:1px solid rgba(255,255,255,.75);
-  border-radius:34px;
-  box-shadow:var(--shadow);
-  padding:clamp(26px,5vw,46px);
-  text-align:center;
-  margin:auto;
+.card{width:min(560px,100%);margin:auto;flex:none;text-align:center}
+.card.wide{width:min(680px,100%)}
+.eyebrow,.hand,.hint{font:600 clamp(23px,4vw,30px)/1.15 Caveat,cursive;text-wrap:balance}
+.eyebrow{margin-bottom:14px}
+h1{font:400 clamp(32px,12vw,64px)/.99 Caprasimo,Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+.mail{width:clamp(110px,min(40vw,23svh),190px);display:block;margin:0 auto 22px;transform:rotate(-9deg)}
+#reactTitle{font-size:clamp(34px,11vw,64px)}
+#reactTitle .soft{position:relative;display:block;width:fit-content;margin:auto}
+#reactTitle .soft::before,#reactTitle .soft::after{
+  content:"";position:absolute;top:55%;left:-36px;
+  width:21px;height:3px;background:#ed5b85;border-radius:99px;
+  box-shadow:4px -10px #ed5b85;transform:rotate(15deg)
 }
-.card.wide{width:min(880px,100%);text-align:left}
-
-/* ---------- type ---------- */
-.eyebrow{
-  font-family:'Caveat',cursive;font-size:clamp(20px,3.4vw,26px);font-weight:600;
-  color:var(--magenta);opacity:.85;letter-spacing:.01em;
-}
-h1{
-  font-family:'Caprasimo',Georgia,serif;font-weight:400;
-  font-size:clamp(34px,7.2vw,62px);line-height:1.02;letter-spacing:-.015em;
-  color:var(--magenta);margin:.18em 0 .38em;
-  text-wrap:balance;
-}
-h1 .soft{color:var(--gum)}
-/* keep the emphasised phrase on one line so the highlight reads as a unit
-   (scoped to s2 only — the phrase on the phone screen is long and must wrap) */
-#s2 .soft{white-space:nowrap}
-.lede{font-size:clamp(15px,2.3vw,18.5px);line-height:1.55;color:#7A3559;max-width:46ch;margin-inline:auto}
-.card.wide .lede{margin-inline:0}
-.hand{font-family:'Caveat',cursive;font-size:clamp(19px,3vw,24px);color:#B4306E;line-height:1.3;text-wrap:balance}
-/* ---------- buttons ---------- */
+#reactTitle .soft::after{left:calc(100% + 15px);transform:rotate(-15deg);box-shadow:-4px -10px #ed5b85}
+#reactNote{margin:13px 0 4px;transform:rotate(-4deg);font-size:clamp(26px,7.4vw,34px)}
 .btn{
-  font-family:'Nunito',sans-serif;font-size:clamp(17px,2.6vw,20px);font-weight:800;
-  color:#fff;background:linear-gradient(170deg,#FF8FBB,#FF4E93 55%,#E5227D);
-  border:none;border-radius:999px;padding:.82em 1.9em;cursor:pointer;
-  box-shadow:0 14px 26px -12px rgba(229,34,125,.85), 0 1px 0 rgba(255,255,255,.6) inset;
-  transition:transform .34s var(--spring), box-shadow .34s var(--ease), filter .2s;
-  will-change:transform;
+  font:800 clamp(17px,2.6vw,20px) Nunito,sans-serif;
+  color:white;background:var(--selected);
+  border:none;border-radius:999px;padding:.8em 1.7em;cursor:pointer;
+  box-shadow:0 7px 17px -7px #ae104e80;
+  transition:transform .3s var(--spring),box-shadow .3s var(--ease);
 }
-.btn:hover{transform:translateY(-3px) scale(1.035);box-shadow:0 22px 34px -14px rgba(229,34,125,.9), 0 1px 0 rgba(255,255,255,.6) inset}
-.btn:active{transform:translateY(0) scale(.97)}
-.btn:disabled{filter:grayscale(.55) opacity(.55);cursor:not-allowed;transform:none;box-shadow:none}
+.btn:enabled:hover{transform:translateY(-2px);box-shadow:0 9px 22px #26042755,inset 0 1px #fff}
+.btn:enabled:active{transform:scale(.96)}
+.btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 .btn.ghost{
-  background:transparent;color:var(--magenta);
-  box-shadow:0 0 0 2px var(--line) inset;font-weight:700;font-size:15px;padding:.6em 1.3em;
+  background:#fff4efbe;color:var(--berry);border:var(--rim);
+  box-shadow:none;font-size:15px;padding:.7em 1.2em;
 }
-.btn.ghost:hover{box-shadow:0 0 0 2px rgba(229,34,125,.4) inset;transform:translateY(-2px)}
-:focus-visible{outline:3px solid var(--magenta);outline-offset:3px;border-radius:999px}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+h1:focus{outline:none}
+#days,#sky{-webkit-tap-highlight-color:transparent}
 
 .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:30px}
-#noSlot{display:inline-block;width:118px;height:56px}
+#noSlot{display:inline-block;width:96px;height:52px}
 
 #no{
   position:fixed;z-index:60;
   font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;
-  color:var(--magenta);background:var(--cotton);
-  border:2px solid var(--line);border-radius:999px;
+  color:var(--berry);background:#fff4efba;
+  border:1px solid #9c123e70;border-radius:999px;
   padding:.78em 1.7em;cursor:pointer;white-space:nowrap;
-  box-shadow:0 10px 24px -14px rgba(120,10,64,.6);
+  min-width:89px;
   transition:left .42s var(--spring), top .42s var(--spring), transform .42s var(--spring), opacity .4s var(--ease);
   opacity:0;pointer-events:none;
 }
@@ -232,7 +188,7 @@ h1 .soft{color:var(--gum)}
 /* ---------- chips ---------- */
 /* days carousel — one swipeable row for 22 Dec → 5 Jan, magic carpet on top */
 .days-range{position:relative;height:154px;pointer-events:none}
-.range-end{position:absolute;top:17px;left:3px;color:#ac386e;font-size:13px;font-weight:800;text-transform:uppercase}
+.range-end{position:absolute;top:17px;left:3px;color:var(--petal);font-size:13px;font-weight:800;text-transform:uppercase}
 .range-end:last-child{left:auto;right:3px}
 .days-lane{display:block;position:absolute;inset:0}
 .lane-moon,.lane-cloud{position:absolute;left:50%;transform:translateX(-50%)}
@@ -252,108 +208,105 @@ h1 .soft{color:var(--gum)}
   animation:glint 1.5s ease-in-out infinite alternate}
 .carpet.reverse::after{left:91%}
 @keyframes glint{from{transform:scale(.5);opacity:.45}to{transform:translateY(-6px) scale(1.1)}}
-.days{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  scroll-padding-inline:2px;padding:6px 2px 12px;cursor:grab;scrollbar-width:none;
+.days{--gap:10px;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scroll-padding-inline:2px;padding:6px 2px 22px;cursor:grab;scrollbar-width:none;
+  mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0%),#000 calc(100% - var(--fade-right,0%)),transparent);
   -webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
+.days.has-earlier{--fade-left:16%}
+.days.has-later{--fade-right:16%}
 .days::-webkit-scrollbar{display:none}
 .days.dragging{cursor:grabbing;scroll-snap-type:none}
-.days .chip.day{flex:0 0 calc((100% - 40px) / 5.35);scroll-snap-align:center;min-height:112px;justify-content:center;border-radius:20px}
+.chip.day{
+  flex:0 0 calc((100% - 4 * var(--gap)) / 5);scroll-snap-align:center;min-height:110px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+  font:inherit;cursor:pointer;position:relative;isolation:isolate;background:none;border:0;color:var(--berry);
+}
+.chip .dow{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.chip .dd{position:relative;font:400 clamp(22px,6.7vw,32px)/1.15 Caprasimo,Georgia,serif;letter-spacing:-1px}
+.chip .mon{font-size:13px;font-weight:800}
+.chip .note{position:absolute;top:100%;white-space:nowrap;font:600 13px Caveat,cursive}
+.chip.day.wknd .dow,.chip .note{color:var(--petal)}
+/* One continuous pen stroke, looping back over the top of the date. */
+.date-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:-1;
+  width:2.12em;height:calc(100% + 18px);pointer-events:none;
+  fill:#ffc2cf;fill-opacity:0;stroke:none;stroke-width:2.4;stroke-linecap:round;
+}
+@media(hover:hover){
+  .chip:hover .date-ring{fill-opacity:.3}
+}
+.chip.on .date-ring{stroke:#e33764;fill-opacity:.46}
+@media(prefers-reduced-motion:no-preference){
+  .chip.on .date-ring path{
+    stroke-dasharray:1;
+    animation:circle-date .55s cubic-bezier(.35,0,.24,1) both;
+  }
+  @keyframes circle-date{
+    from{stroke-dashoffset:1;fill-opacity:0}
+    55%{fill-opacity:0}
+    to{stroke-dashoffset:0;fill-opacity:.46}
+  }
+}
+.chip:disabled{opacity:.38;pointer-events:none}
+.block{margin-top:32px}
+.foot{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:30px;flex-wrap:wrap}
+#s3 .foot{flex-direction:column;margin:6px 0 0;gap:24px}
+#whenHint{font-size:26px;transform:rotate(-3deg);overflow-wrap:anywhere}
+#s3 .foot .btn{padding-inline:33px}
 
-.chip{
-  font:inherit;text-align:left;cursor:pointer;
-  background:rgba(255,255,255,.62);
-  border:1.5px solid rgba(229,34,125,.14);
-  border-radius:18px;padding:11px 13px;color:var(--plum);
-  transition:transform .3s var(--spring), background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
-  opacity:0;transform:translateY(10px);
-  animation:pop .5s var(--ease) forwards;animation-delay:calc(var(--i,0) * 18ms);
+#s5 h1{font-size:clamp(30px,11.2vw,62px)}
+.salutation{margin-bottom:17px;font-size:clamp(30px,8.2vw,40px)}
+.number{
+  display:flex;align-items:center;gap:15px;width:min(380px,94%);margin:50px auto 0;
+  padding:12px 0;border-bottom:2px solid #bf4569;
 }
-@keyframes pop{to{opacity:1;transform:none}}
-.chip:hover{transform:translateY(-3px);background:#fff;border-color:rgba(229,34,125,.34)}
-.chip{display:flex;align-items:center;gap:9px;text-align:left}
-.chip .note{font-family:'Caveat',cursive;font-size:16.5px;color:#A8517F;display:block;margin-top:1px;line-height:1.15}
-.chip.on{
-  background:linear-gradient(170deg,#FF8FBB,#FF4E93);color:#fff;border-color:transparent;
-  box-shadow:0 12px 24px -14px rgba(229,34,125,.95);
-}
-.chip.on .note{color:rgba(255,255,255,.92)}
-.chip.day{flex-direction:column;gap:0;padding:9px 2px 8px;text-align:center}
-.chip.day .dow{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
-.chip.day .dd{font-size:21px;font-weight:800;line-height:1.15}
-.chip.day .mon{font-size:12px;font-weight:700;opacity:.55}
-.chip.day.wknd .dow{color:var(--magenta);opacity:1}
-.chip.day .note{font-size:12.5px;color:var(--magenta);line-height:1;margin-top:1px}
-.chip.day.on .note{color:rgba(255,255,255,.92)}   /* readable on the pink fill, like every other note */
-/* scale is set from JS by carousel position (centre = full size, edges shrink);
-   the independent `scale` property stacks with the pop-in/hover transform */
-.chip.day{transition:transform .3s var(--spring), scale .18s var(--ease), background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease)}
-.chip.day.on .dow,.chip.day.on .mon{color:#fff;opacity:.92}
-/* filter, not opacity — the pop-in animation holds opacity at 1 */
-.chip:disabled{filter:grayscale(.7) opacity(.4);pointer-events:none}
-
-input[type=date],input[type=tel],textarea{
-  font:inherit;width:100%;color:var(--plum);
-  background:rgba(255,255,255,.72);border:1.5px solid rgba(229,34,125,.16);
-  border-radius:16px;padding:13px 15px;transition:border-color .25s,background .25s;
-}
-input[type=date]:focus,input[type=tel]:focus,textarea:focus{outline:none;border-color:var(--gum);background:#fff}
-#phone{
-  margin-top:6px;text-align:center;letter-spacing:.04em;
-  font-size:clamp(20px,4.4vw,27px);font-weight:800;padding:16px 18px;border-radius:20px;
-}
-#phone::placeholder{font-weight:600;letter-spacing:0;font-size:.72em}
-#phone.bad{border-color:#E5227D;background:#fff}
-.err{
-  font-family:'Caveat',cursive;font-size:19px;color:var(--magenta);
-  margin-top:8px;text-align:center;
-}
-textarea{min-height:82px;resize:vertical;line-height:1.5}
-::placeholder{color:#C08AA6}
-
-.block{margin-top:26px}
-.foot{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:30px;flex-wrap:wrap}
-#s3 .foot{flex-wrap:nowrap}
-#whenHint{flex:1;min-width:0;line-height:1.15;overflow-wrap:anywhere}
-#s3 .foot .btn{flex:none}
-.hint{font-family:'Caveat',cursive;font-size:19px;color:#B4306E;opacity:.9}
+.number strong{font:800 20px Nunito,sans-serif;padding-right:15px;border-right:1px solid #be416f70}
+.number:focus-within{border-color:var(--berry);box-shadow:0 2px #ff97b2}
+#phone,textarea{font:inherit;color:var(--berry);width:100%;min-width:0}
+#phone{outline:none;background:none;border:none;font-size:20px;font-weight:800}
+#phone::placeholder{font-size:clamp(16px,4.6vw,18px);font-weight:600}
+textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 15px;resize:vertical;line-height:1.5}
+::placeholder{color:#a15170;opacity:1}
+.err{font:700 16px Nunito,sans-serif;color:#a00c35;margin-top:9px}
+#s5 .foot{margin-top:36px}
 
 /* ---------- receipt ---------- */
 .setup{margin-top:18px;font-size:13px;background:#FFF4D6;border:1px solid #F0CE7A;color:#6B4B00;border-radius:14px;padding:11px 14px;text-align:left;display:none}
 .setup code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px;font-size:12px}
 
 @media (max-width:560px){
-  .card{border-radius:26px}
+  #s5 .foot{gap:12px}
+  #s5 .btn{padding-inline:1.2em}
   .row{gap:12px}
   #noSlot{width:100px;height:50px}
-  .days{gap:8px;padding-bottom:10px}
-  .days .chip.day{flex-basis:calc((100% - 16px) / 3.35);min-height:104px;border-radius:18px}
-  .chip.day{padding:7px 0}
-  .chip.day .dow{font-size:9.5px;letter-spacing:.02em}
-  #bgvid video{object-position:50% 26%}   /* portrait phones: keep faces in frame */
+  .days{--gap:6px}
+  .chip.day{min-height:100px}
+  .chip .mon{font-size:12px}
   .days-range{height:123px}
-  #s3 .foot{min-height:58px;gap:8px}
-  #s3 .foot .btn{padding-inline:1.35em}
   .days-range .range-end{font-size:11px;top:12px}
-  .carpet{width:min(108px,36%)}
+  .carpet{width:min(108px,27%)}
   .lane-moon{width:40px}
   .lane-cloud{width:16%;top:16px}
   .cloud-a{left:31%}
   .cloud-b{left:69%;top:11px}
-  .chip.day .dd{font-size:18px}
-  .chip.day .mon{font-size:10.5px}
+}
+@media (max-height:620px){
+  .block{margin-top:18px}
+  .days-range{height:96px}
+  #s3 .foot{gap:12px;margin-top:0}
+  .chip.day{min-height:92px;gap:8px}
+  .mail{width:110px;margin-bottom:14px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.12s !important}
-  .intro *{transition:none !important}
-  .chip{opacity:1;transform:none}
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=9">
+<link rel="stylesheet" href="journey.css?v=13">
 </head>
 <body>
 
-<div id="bgvid" aria-hidden="true"><video id="bgVideo" muted loop playsinline preload="none" poster="assets/dancin-poster.jpg" disablepictureinpicture></video></div>
+<div id="bgvid" aria-hidden="true"><video id="bgVideo" aria-label="Dancin’ music video" muted loop playsinline preload="none" poster="assets/dancin-poster.jpg" disablepictureinpicture></video></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="scrim" aria-hidden="true"></div>
 <div class="edge" aria-hidden="true"></div>
@@ -361,28 +314,46 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
 
 <main id="stage">
 
-  <div class="intro">
-    <div class="card">
-      <section class="screen active" id="s1">
-        <h1>Will you go out <span class="soft">with me?</span></h1>
-        <div class="row">
-          <button class="btn" id="yes">Yes 💗</button>
-          <span id="noSlot" aria-hidden="true"></span>
-        </div>
-      </section>
-      <section class="screen" id="s2">
-        <p class="eyebrow" id="reactPre" hidden></p>
-        <h1 id="reactTitle"></h1>
-        <p class="hand" id="reactNote"></p>
-        <div class="row"><button class="btn" id="planIt"></button></div>
-      </section>
+  <section class="screen active" id="s1">
+    <div class="letter">
+      <p>Hey Pinky,</p>
+      <h1>Will you go <span>out with me?<svg viewBox="0 0 250 17" aria-hidden="true">
+        <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
+      </svg></span></h1>
+      <div class="row">
+        <button class="btn" id="yes">Yes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-3 12 5 18-3 27 5 21 12Z"/></svg></button>
+        <span id="noSlot" aria-hidden="true"></span>
+      </div>
     </div>
-  </div>
+  </section>
+  <section class="screen" id="s2">
+    <div class="card">
+      <svg class="mail" aria-hidden="true" viewBox="0 0 170 147" fill="none">
+        <defs>
+          <linearGradient id="rose" x2="0.4" y2="1"><stop stop-color="#ffccd0"/><stop offset="1" stop-color="#ff92af"/></linearGradient>
+          <path id="letterHeart" d="M85 89C46 65 75 44 85 62C97 42 123 67 85 89Z"/>
+        </defs>
+        <path d="M20 64L79 21Q85 16 90 20L150 64V137H20Z" fill="#f1859a" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="34" y="42" width="102" height="71" rx="5" fill="#fffaf0" stroke="#e8788f" stroke-width="1.7"/>
+        <use href="#letterHeart" fill="#9ddaff" transform="translate(89 68) scale(1.22) translate(-85 -71)"/>
+        <use href="#letterHeart" fill="#f23e82"/>
+        <path d="M20 64L84 106L150 64V137H20Z" fill="url(#rose)" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M20 137L79 96Q85 92 91 96L150 137Z" fill="#ffb8c8" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M17 41L9 34M35 30L30 17M52 22L51 12M129 28L140 17M144 43L161 39" stroke="#eb567f" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>
+      <p class="eyebrow" id="reactPre" hidden></p>
+      <h1 id="reactTitle"></h1>
+      <p class="hand" id="reactNote"></p>
+      <div class="row"><button class="btn" id="planIt"></button></div>
+    </div>
+  </section>
 
   <!-- ============ 3 · THE WHEN ============ -->
   <section class="screen" id="s3">
     <div class="card wide">
-      <h1>When are <span class="soft">you free?</span></h1>
+      <h1>When are<br><span class="pen">you free?<svg viewBox="0 0 250 17" aria-hidden="true">
+        <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
+      </svg></span></h1>
 
       <div class="block">
         <div class="days-range" aria-hidden="true">
@@ -468,7 +439,6 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
       </div>
       <div class="choices">
         <h2 id="islandTitle" aria-live="polite"></h2>
-        <div id="stops" role="group" aria-label="Destinations"></div>
         <div id="plans" role="group" aria-labelledby="islandTitle"></div>
         <div class="alternatives">
           <button id="surprise" aria-pressed="false">Surprise me</button>
@@ -487,14 +457,19 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   <!-- ============ 5 · THE NUMBER ============ -->
   <section class="screen" id="s5">
     <div class="card">
-      <h1>I don't have <span class="soft">your number.</span></h1>
-      <input type="tel" id="phone" inputmode="tel" autocomplete="tel" required
-             placeholder="10-digit mobile number" aria-label="Your Indian mobile number"
-             aria-describedby="phoneErr">
+      <p class="salutation">One last thing…</p>
+      <h1>Can I get<br><span class="pen">your number?<svg viewBox="0 0 250 17" aria-hidden="true">
+        <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
+      </svg></span></h1>
+      <label class="number">
+        <strong>+91</strong>
+        <input type="tel" id="phone" inputmode="tel" autocomplete="tel-national" required
+               placeholder="Your mobile number" aria-label="Your Indian mobile number" aria-describedby="phoneErr">
+      </label>
       <p class="err" id="phoneErr" role="alert" hidden></p>
-      <div class="foot" style="justify-content:center">
+      <div class="foot">
         <button class="btn ghost" id="backWhat">← Back</button>
-        <button class="btn" id="send" disabled>Lock it in 💖</button>
+        <button class="btn" id="send" disabled>Lock it in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-3 12 5 18-3 27 5 21 12Z"/></svg></button>
       </div>
     </div>
   </section>
@@ -502,7 +477,9 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   <!-- ============ 6 · IT'S OFFICIAL ============ -->
   <section class="screen" id="s6">
     <div class="ticket-wrap">
-      <h1 id="passTitle">Our date</h1>
+      <h1 class="pen"><span id="passTitle">Our date</span><svg viewBox="0 0 250 17" aria-hidden="true">
+        <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
+      </svg></h1>
       <article id="boardingPass" aria-label="Your boarding pass">
         <header><span>Magic Carpet Airways</span><svg viewBox="0 0 256 128" aria-hidden="true"><use href="#rugPattern"/></svg></header>
         <div class="ticket-main">
@@ -511,6 +488,10 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
           <dl id="receipt"></dl>
         </div>
         <footer><span>Seats <strong>01A + 01B</strong></span><span>Gate <strong>Forever</strong></span><i aria-hidden="true"></i></footer>
+        <a id="memoryLink" href="assets/how-i-felt.mp4" aria-haspopup="dialog" target="_blank" rel="noopener">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"/><path d="M13 9.5 23 16 13 22.5Z" fill="white"/></svg>
+          <span>How I felt every time I saw you</span>
+        </a>
       </article>
       <p id="delivery" role="status"></p>
       <button id="retryDelivery" class="btn" hidden>Try again</button>
@@ -519,16 +500,34 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   </section>
 </main>
 
-<button id="bgSound" class="bg-sound" type="button" hidden aria-pressed="false" aria-label="Turn sound on">
-  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
-  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
-  <span id="bgSoundLabel">Sound off</span>
-</button>
+<dialog id="memoryPlayer" aria-labelledby="memoryLink">
+  <video controls playsinline preload="none" aria-label="How I felt every time I saw you"></video>
+  <a href="https://www.instagram.com/reel/DR-qAXqEmxQ/" target="_blank" rel="noopener noreferrer" hidden>Watch on Instagram</a>
+  <form method="dialog"><button type="submit" autofocus>✕ &nbsp; Close</button></form>
+</dialog>
+
+<div id="media" role="group" aria-label="Media controls" hidden>
+  <button id="videoToggle" type="button" aria-controls="bgvid" aria-pressed="false" aria-label="Show video">
+    <svg viewBox="0 0 24 24" class="ic-off" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4"/></svg>
+    <svg viewBox="0 0 24 24" class="ic-on" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    <span>Video</span>
+  </button>
+  <button id="playback" type="button" aria-label="Play" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" class="ic-off" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>
+    <svg viewBox="0 0 24 24" class="ic-on" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+  </button>
+  <button id="bgSound" type="button" aria-pressed="false" aria-label="Turn sound on">
+    <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+    <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+    <span id="bgSoundLabel">Sound off</span>
+  </button>
+</div>
+<p id="mediaError" role="status" hidden>Couldn’t play the video. Try again.</p>
 
 <button id="no" tabindex="-1" aria-hidden="true">No</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="islands.js?v=4"></script>
+<script src="islands.js?v=5"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    ⚙️  SETUP — paste your Web3Forms access key here.
@@ -548,6 +547,8 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Hearts = (() => {
   const cv = $('#bg');
   let renderer, scene, cam, mesh, data = [], count = 0, raf = 0;
+  let celebrationStart = null, blue, rose, tint;
+  const scatterAt = 1.48, revealAt = 1.72, settleAt = 2.65;
   let spin = 1, camZ = 17, camZTarget = 17;
   const mouse = { x:0, y:0 }, camPos = { x:0, y:0 };
   let q, sc, mat4;                       // scratch objects, created once THREE is confirmed
@@ -588,7 +589,9 @@ const Hearts = (() => {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
     const palette = [0xFF6FA5,0xE5227D,0xFF9CC4,0xFFB3D4,0xFF4E93,0xFFD9E9].map(c => new THREE.Color(c));
-    const c = new THREE.Color();
+    blue = new THREE.Color(0x409aff);
+    rose = new THREE.Color(0xdf1252);
+    tint = new THREE.Color();
     for (let i=0;i<count;i++){
       data.push({
         p: new THREE.Vector3(rnd(-19,19), rnd(-13,13), rnd(-26,5)),
@@ -599,8 +602,8 @@ const Hearts = (() => {
         w: new THREE.Vector3(rnd(-.12,.12), rnd(-.16,.16), rnd(-.5,.5)),
         s: rnd(.34,1.35), ph: rnd(0,6.28)
       });
-      c.copy(palette[(Math.random()*palette.length)|0]);
-      mesh.setColorAt(i, c);
+      data[i].pink = palette[Math.floor(Math.random() * palette.length)];
+      mesh.setColorAt(i, data[i].pink);
     }
     mesh.instanceColor.needsUpdate = true;
     scene.add(mesh);
@@ -613,6 +616,41 @@ const Hearts = (() => {
 
   let t = 0, last = performance.now();
 
+  // Work in fractions of the shorter screen edge so the orbit stays round
+  // in both orientations. Ease back into the normal drift at the new positions.
+  function whirl(d, i, age){
+    const { smoothstep, lerp } = THREE.MathUtils;
+    const gather = smoothstep(age - d.ph * .024, .04, .75);
+    const windup = smoothstep(age, 1.16, scatterAt);
+    const release = smoothstep(age - d.ph * .018, scatterAt, settleAt - .12);
+    const spread = 1 - (1 - release) ** 4;
+    const turn = smoothstep(age, 0, 2.04) * Math.PI * 2;
+    const angle = (i - 1) * Math.PI * 2 / (count - 1) - turn - .32 * spread;
+    const x = Math.cos(angle), y = Math.sin(angle);
+    const edge = .5 / (Math.max(Math.abs(x) / cam.aspect, Math.abs(y)) * Math.min(cam.aspect, 1));
+    const orbit = i === 0 ? 0 : (.25 + .067 * (i % 3) + .023 * Math.sin(d.ph + turn)) * (1 - .22 * windup);
+    // Scatter in a circle first, then fan out toward the longer edges.
+    const target = lerp(.55, edge, spread * spread) * (.69 + .96 * d.ph / (2 * Math.PI));
+    const radius = lerp(orbit, target, spread);
+    const depth = lerp(i === 0 ? 13 : 16 + 2 * Math.sin(d.ph), 17 + d.ph, spread);
+    const unit = 2 * depth * Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 1);
+    d.p.set(x * radius * unit, y * radius * unit, camZ - depth).lerp(d.start, 1 - gather);
+
+    // The centre heart beats once as the others pull in, then joins the burst.
+    const beat = Math.sin(Math.PI * smoothstep(age, 1.14, 1.66));
+    const size = i === 0 ? .155 + .04 * beat : (.027 + .027 * d.s) * Math.sqrt(58 / count);
+    const tilt = i === 0 ? .18 : .48;
+    d.r.set(
+      tilt * Math.sin(d.ph + turn), tilt * Math.cos(d.ph + turn),
+      tilt * Math.sin(angle * 2) + spread * (d.ph - Math.PI)
+    );
+    q.setFromEuler(d.r).slerp(d.rotation, 1 - gather);
+    sc.setScalar(lerp(d.s, size * unit, gather * (1 - spread)));
+    if (age >= settleAt){
+      d.start = d.rotation = null;
+    }
+  }
+
   function frame(now){
     raf = requestAnimationFrame(frame);
     let dt = Math.min((now - last)/1000, .05); last = now; t += dt;
@@ -623,21 +661,42 @@ const Hearts = (() => {
     cam.position.set(camPos.x, camPos.y, camZ);
     cam.lookAt(0,0,0);
 
+    const age = celebrationStart === null ? null : (now - celebrationStart) / 1000;
     for (let i=0;i<count;i++){
       const d = data[i];
-      if (!REDUCED){
-        d.p.addScaledVector(d.v, dt).addScaledVector(d.j, dt);
-        d.p.x += Math.sin(t*.55 + d.ph) * dt * .35;
-        d.j.multiplyScalar(1 - Math.min(dt*2.4, .9));
-        d.r.x += d.w.x*dt*spin; d.r.y += d.w.y*dt*spin; d.r.z += d.w.z*dt*spin;
-        if (d.p.y >  14) { d.p.y = -14; d.p.x = rnd(-19,19); d.p.z = rnd(-26,5); }
-        if (d.p.y < -15)   d.p.y =  14;
-        if (d.p.z >  9)  { d.p.z = -26; d.p.y = rnd(-13,13); }
-        if (Math.abs(d.p.x) > 24) d.p.x *= -.98;
+      if (d.start){
+        whirl(d, i, age);
+      } else {
+        if (!REDUCED){
+          d.p.addScaledVector(d.v, dt).addScaledVector(d.j, dt);
+          d.p.x += Math.sin(t*.55 + d.ph) * dt * .35;
+          d.j.multiplyScalar(1 - Math.min(dt*2.4, .9));
+          d.r.x += d.w.x*dt*spin; d.r.y += d.w.y*dt*spin; d.r.z += d.w.z*dt*spin;
+          if (d.p.y >  14) { d.p.y = -14; d.p.x = rnd(-19,19); d.p.z = rnd(-26,5); }
+          if (d.p.y < -15)   d.p.y =  14;
+          if (d.p.z >  9)  { d.p.z = -26; d.p.y = rnd(-13,13); }
+          if (Math.abs(d.p.x) > 24) d.p.x *= -.98;
+        }
+        q.setFromEuler(d.r); sc.setScalar(d.s);
       }
-      q.setFromEuler(d.r); sc.setScalar(d.s);
       mat4.compose(d.p, q, sc);
       mesh.setMatrixAt(i, mat4);
+    }
+    // Tint the same hearts in place. Stagger their five-second fades slightly.
+    if (age !== null){
+      const elapsed = REDUCED ? 6 : age;
+      // Soften the glossy reflections while the ring faces the light.
+      const { smoothstep } = THREE.MathUtils;
+      const focus = smoothstep(elapsed, .12, .72) * (1 - smoothstep(elapsed, scatterAt, settleAt));
+      mesh.material.specular.setScalar(1 - .9 * focus);
+      mesh.setColorAt(0, tint.copy(data[0].pink).lerp(rose, focus));
+      for (let i=4; i<count; i+=8){
+        const delay = data[i].ph / (2 * Math.PI);
+        const amount = smoothstep(elapsed - delay, 0, 5);
+        mesh.setColorAt(i, tint.copy(data[i].pink).lerp(blue, amount));
+      }
+      mesh.instanceColor.needsUpdate = true;
+      if (elapsed >= 6) celebrationStart = null;
     }
     mesh.instanceMatrix.needsUpdate = true;
     spin += (1 - spin) * Math.min(dt*1.4, 1);
@@ -652,7 +711,20 @@ const Hearts = (() => {
 
   return {
     start(){
-      if (!build()) { cv.style.display = 'none'; return; }
+      if (!build()){
+        // Keep the colour change visible on phones without WebGL.
+        const field = document.createElement('div');
+        field.className = 'fallback-hearts';
+        field.setAttribute('aria-hidden', 'true');
+        for (const [x,y,size] of [[8,9,32],[76,6,40],[89,25,20],[89,60,26],[79,84,44],[65,94,22],[12,79,25],[4,40,18]]){
+          const heart = document.createElement('span');
+          heart.textContent = '♥';
+          heart.style.cssText = `left:${x}%;top:${y}%;font-size:${size}px;transform:rotate(${x%3 ? -22 : 24}deg)`;
+          field.append(heart);
+        }
+        cv.replaceWith(field);
+        return;
+      }
       addEventListener('resize', resize, { passive:true });
       addEventListener('pointermove', e => {
         mouse.x = (e.clientX/innerWidth - .5) * 2;
@@ -664,7 +736,37 @@ const Hearts = (() => {
       });
       raf = requestAnimationFrame(frame);
     },
-    /* shove every heart outward from the centre — used on YES */
+    celebrationDuration: REDUCED ? 0 : settleAt * 1000,
+    celebrate(){
+      document.body.classList.add('said-yes');
+      if (mesh) celebrationStart = performance.now();
+      if (REDUCED) return 0;
+      if (mesh){
+        mouse.x = mouse.y = 0;
+        for (const d of data){
+          d.start = d.p.clone();
+          d.rotation = new THREE.Quaternion().setFromEuler(d.r);
+        }
+      } else {
+        // Keep the same circular reveal when WebGL is unavailable.
+        const hearts = $$('.fallback-hearts span');
+        hearts.forEach((heart, i) => {
+          const box = heart.getBoundingClientRect();
+          const dx = innerWidth / 2 - box.x - box.width / 2;
+          const dy = innerHeight / 2 - box.y - box.height / 2;
+          const phase = i * 360 / hearts.length - 115;
+          const ring = (turn, radius) => `translate(${dx}px,${dy}px) rotate(${phase + turn}deg) translateX(${radius}vmin) rotate(${-phase - turn}deg)`;
+          heart.animate([
+            { transform:heart.style.transform, offset:0, easing:'ease-in-out' },
+            { transform:ring(0, 32), offset:.27 },
+            { transform:ring(300, 24), offset:scatterAt / settleAt, easing:'ease-out' },
+            { transform:ring(360, 43), offset:.72, easing:'ease-out' },
+            { transform:heart.style.transform, offset:1 }
+          ], { duration:settleAt * 1000 });
+        });
+      }
+      return revealAt * 1000;
+    },
     burst(power = 26){
       if (!mesh || REDUCED) return;
       spin = 5.5;
@@ -681,7 +783,7 @@ const Hearts = (() => {
 Hearts.start();
 
 /* ───────────────────────── SCREENS ───────────────────────── */
-const MOOD    = { s1:17, s2:10.5, s3:20, s4:20, s5:15, s6:13 };
+const MOOD    = { s1:17, s2:17, s3:20, s4:20, s5:15, s6:13 };
 let current = 's1';
 const state = { answer:'', dates:new Set(), plans:new Set(), phone:'' };
 
@@ -694,17 +796,8 @@ function go(id){
   (id === 's4' ? $('.journey', to) : to).scrollTop = 0;
   current = id;
   if (id === 's3' || id === 's4') carpet.start();
-  if (id === 's4'){
-    $('#toPhone').before(soundBtn);
-    exploreIslands();
-  } else if (from.id === 's4'){
-    $('#stage').after(soundBtn);
-  }
+  if (id === 's4') exploreIslands();
   Hearts.depth(MOOD[id]);
-  document.body.classList.toggle('calm', ['s3','s4','s5'].includes(id));
-  // Recreate both strips so Safari samples the new colors after navigation.
-  $$('.edge').forEach(edge => edge.replaceWith(edge.cloneNode()));
-  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).backgroundColor;
   $('#no').classList.toggle('live', id === 's1');
   const h = $('h1', to); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
 }
@@ -731,8 +824,13 @@ function reflow(){
   noBtn.style.top  = y + 'px';
 }
 addEventListener('resize', reflow, { passive:true });
-addEventListener('load', () => { reflow(); noBtn.classList.add('live'); });
-setTimeout(() => { reflow(); noBtn.classList.add('live'); }, 150);
+function showNo(){
+  if (state.answer) return;
+  reflow();
+  noBtn.classList.add('live');
+}
+addEventListener('load', showNo);
+setTimeout(showNo, 150);
 if (document.fonts) document.fonts.ready.then(reflow);
 
 const GAVE_UP = () => dodges >= LABELS.length - 1;
@@ -740,7 +838,7 @@ let lastFlee = 0;
 const cursor = { x: -999, y: -999 };
 
 function flee(){
-  if (GAVE_UP()) return;                      // it has surrendered — let her click it
+  if (state.answer || GAVE_UP()) return;
   const now = performance.now();
   if (now - lastFlee < 200) return;           // pace the escalation so the labels land
   lastFlee = now;
@@ -813,7 +911,7 @@ addEventListener('pointermove', e => {
 const REACTIONS = {
   yes:  { pre:   '',
           title: 'You said <span class="soft">yes.</span>',
-          note:  'Hehe, finally. 💗',
+          note:  'Hehe, finally.',
           cta:   "Let's plan it 💗" },
   fine: { pre:   'the “no” button gave up before you did',
           title: '“Fine” still <span class="soft">counts.</span>',
@@ -821,44 +919,98 @@ const REACTIONS = {
           cta:   "Fine, let's plan it 🙄" }
 };
 
-/* The song, as our own file living behind everything once she answers.
-   Loaded only then, so the ask stays fast and unspoiled, and started muted:
-   browsers only allow silent autoplay — tapping "Sound on" (a real gesture)
-   is what turns it up, iPhones included. Poster paints instantly meanwhile. */
+/* The music and the inline video share one playhead and mute setting. */
 const bgVideo = $('#bgVideo'), soundBtn = $('#bgSound');
-let videoStarted = false;
+const videoToggle = $('#videoToggle'), playback = $('#playback'), stage = $('#stage');
+let musicTimer, resumeClip = false;
 function syncSound(){
   const on = !bgVideo.muted;
-  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.setAttribute('aria-pressed', on);
   soundBtn.setAttribute('aria-label', on ? 'Mute video' : 'Turn sound on');
   $('#bgSoundLabel').textContent = on ? 'Sound on' : 'Sound off';
 }
-function startBgVideo(){
-  if (videoStarted) return;
-  videoStarted = true;
-  bgVideo.src = 'assets/dancin-bg.mp4';
-  bgVideo.load();
-  document.body.classList.add('has-bgvid');
-  soundBtn.hidden = false;
-  requestAnimationFrame(() => soundBtn.classList.add('show'));
-  if (!REDUCED){
-    bgVideo.play().catch(() => {});          // muted autoplay; rejection just leaves the poster
-    soundBtn.classList.add('pulse');         // one gentle invite to turn the sound on
-    setTimeout(() => soundBtn.classList.remove('pulse'), 3400);
-  }
+function syncPlayback(){
+  playback.setAttribute('aria-pressed', !bgVideo.paused);
+  playback.setAttribute('aria-label', bgVideo.paused ? 'Play' : 'Pause');
 }
-soundBtn.addEventListener('click', () => {
-  soundBtn.classList.remove('pulse');
-  if (bgVideo.muted){ bgVideo.muted = false; bgVideo.volume = 1; bgVideo.play().catch(() => {}); }
-  else bgVideo.muted = true;
+function playClip(){
+  $('#mediaError').hidden = true;
+  bgVideo.play().catch(error => {
+    if (error.name === 'AbortError') return;
+    // If automatic sound is blocked, the Sound button still works on a tap.
+    $('#mediaError').hidden = !stage.inert && error.name === 'NotAllowedError';
+    bgVideo.muted = true;
+    syncSound();
+    syncPlayback();
+  });
+}
+function startSound(){
+  clearTimeout(musicTimer);
+  bgVideo.muted = false;
   syncSound();
+  if (document.hidden) resumeClip = true;
+  else playClip();
+}
+function showVideo(show){
+  // Keep the active step mounted, including any selections and scroll position.
+  stage.inert = show;
+  $('#bgvid').setAttribute('aria-hidden', !show);
+  videoToggle.setAttribute('aria-pressed', show);
+  videoToggle.setAttribute('aria-label', show ? 'Close video' : 'Show video');
+  $('span', videoToggle).textContent = show ? 'Close' : 'Video';
+  playback.hidden = !show;
+  $('#mediaError').hidden = true;
+  if (show) startSound();
+  else if (bgVideo.muted) bgVideo.pause();
+  else if (bgVideo.paused) bgVideo.muted = true;
+  videoToggle.focus({ preventScroll:true });
+}
+videoToggle.onclick = () => showVideo(!stage.inert);
+document.addEventListener('keydown', e => {
+  if (stage.inert && e.key === 'Escape') showVideo(false);
 });
-bgVideo.addEventListener('volumechange', syncSound);   // stay in sync even if the browser forces mute
+playback.onclick = () => bgVideo.paused ? playClip() : bgVideo.pause();
+soundBtn.onclick = () => {
+  if (bgVideo.muted) return startSound();
+  bgVideo.muted = true;
+  if (!stage.inert) bgVideo.pause();
+  syncSound();
+};
+bgVideo.addEventListener('volumechange', syncSound);
+bgVideo.addEventListener('play', syncPlayback);
+bgVideo.addEventListener('pause', syncPlayback);
 document.addEventListener('visibilitychange', () => {
-  if (!videoStarted) return;
-  if (document.hidden) bgVideo.pause();
-  else if (!REDUCED || !bgVideo.muted) bgVideo.play().catch(() => {});
+  if (document.hidden){
+    resumeClip = !bgVideo.paused;
+    bgVideo.pause();
+  } else if (resumeClip && (stage.inert || !bgVideo.muted)){
+    playClip();
+  }
 });
+
+// The boarding pass clip loads only on request and never competes with the song.
+const memoryLink = $('#memoryLink'), memoryPlayer = $('#memoryPlayer');
+const memoryVideo = $('video', memoryPlayer);
+memoryLink.onclick = e => {
+  clearTimeout(musicTimer);
+  resumeClip = false;
+  bgVideo.pause();
+  bgVideo.muted = true;
+  syncSound();
+  if (!memoryPlayer.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  memoryPlayer.showModal();
+  if (!memoryVideo.src || memoryVideo.error) memoryVideo.src = memoryLink.href;
+  else memoryVideo.currentTime = 0;
+  memoryVideo.play().catch(error => {
+    if (error.name !== 'AbortError') $('a', memoryPlayer).hidden = false;
+  });
+};
+memoryVideo.onerror = () => { $('a', memoryPlayer).hidden = false; };
+memoryPlayer.onclose = () => {
+  memoryVideo.pause();
+  $('a', memoryPlayer).hidden = true;
+};
 
 function renderReaction(answer){
   const r = REACTIONS[answer];
@@ -866,20 +1018,37 @@ function renderReaction(answer){
   $('#reactPre').toggleAttribute('hidden', !r.pre);
   $('#reactTitle').innerHTML = r.title;
   $('#reactNote').textContent = r.note;
-  $('#planIt').textContent = r.cta;
+  $('#planIt').setAttribute('aria-label', r.cta);
+  $('#planIt').textContent = r.cta.replace('💗', '');
+  if (answer === 'yes') $('#planIt').append($('#yes svg').cloneNode(true));
 }
 renderReaction('yes');
 
 function accept(answer){
-  startBgVideo();
+  if (state.answer) return;
+  bgVideo.src = 'assets/dancin-bg.mp4';
   state.answer = answer;
-  if (answer !== 'yes') renderReaction(answer);
-  Hearts.burst(30);
+  const delay = answer === 'yes' ? Hearts.celebrate() : 0;
+  if (answer === 'yes'){
+    // Load on the tap so the same player is ready when the hearts settle.
+    bgVideo.preload = 'auto';
+    bgVideo.load();
+    if (Hearts.celebrationDuration) musicTimer = setTimeout(startSound, Hearts.celebrationDuration);
+    else startSound();
+  } else renderReaction(answer);
+  if (delay) document.body.classList.add('celebrating');
+  noBtn.classList.remove('live');
+  $('#s1').inert = true;
   yesBtn.style.transform = 'scale(.9)';
-  setTimeout(() => go('s2'), 220);
+  setTimeout(() => {
+    document.body.classList.remove('celebrating');
+    document.body.classList.add('answered');
+    go('s2');
+    $('#media').hidden = false;
+  }, delay || 220);
 }
 yesBtn.addEventListener('click', () => accept('yes'));
-$('#planIt').addEventListener('click', () => { Hearts.burst(9); go('s3'); });
+$('#planIt').addEventListener('click', () => go('s3'));
 
 /* ───────────────────── 3 · WHEN ───────────────────── */
 const today = new Date(); today.setHours(0,0,0,0);
@@ -906,16 +1075,17 @@ const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pr
    past are shown disabled so the window itself never shifts). Several can be
    picked at once; tapping a picked day again unticks it. */
 const daysEl = $('#days');
+const dateRing = `<svg class="date-ring" aria-hidden="true" viewBox="0 0 60 56" preserveAspectRatio="none">` +
+  `<path pathLength="1" d="M47 11C32 1 6 10 4 30C2 49 22 57 40 50C58 44 62 19 47 8C34 -2 10 5 6 25"/></svg>`;
 const DATE_NOTE = { '12-25':'🎄 christmas', '01-01':'✨ new year' };
-let di = 0;
 for (const d = new Date(WIN.start); d <= WIN.end; d.setDate(d.getDate() + 1)){
   const v = iso(d);
   const b = document.createElement('button');
-  b.type='button'; b.className='chip day'; b.style.setProperty('--i', di++); b.dataset.v = v;
+  b.type='button'; b.className='chip day'; b.dataset.v = v;
   if (d.getDay() === 0 || d.getDay() === 6) b.classList.add('wknd');
   const note = DATE_NOTE[v.slice(5)];
   b.innerHTML = `<span class="dow">${v === todayIso ? 'Today' : d.toLocaleDateString(undefined, { weekday:'short' })}</span>` +
-                `<span class="dd">${d.getDate()}</span>` +
+                `<span class="dd">${d.getDate()}${dateRing}</span>` +
                 `<span class="mon">${d.toLocaleDateString(undefined, { month:'short' })}</span>` +
                 (note ? `<span class="note">${note}</span>` : '');
   b.setAttribute('aria-pressed','false');
@@ -1031,7 +1201,7 @@ const carpet = (() => {
     const p = progress(), left = edge(), right = 1 - left;
     if (!reset && p === previous) return;
     previous = p;
-    // WebKit can finish snapping a scaled tile a few pixels after the tap.
+    // WebKit can finish snapping a few pixels after the tap.
     if (!reset && flight && Math.abs(centre(anchor.chip) - anchor.x) < .02){
       anchor.progress = p;
       flight.to = anchor.x = centre(anchor.chip);
@@ -1075,14 +1245,8 @@ const carpet = (() => {
 })();
 
 function syncDaysCarousel(){
-  /* coverflow depth: the day nearest the centre sits full-size, days toward
-     either edge shrink away — the row reads as a carousel at a glance */
-  const box = daysEl.getBoundingClientRect(), centreX = box.left + box.width / 2;
-  for (const c of daysEl.children){
-    const r = c.getBoundingClientRect();
-    const t = Math.min(1, Math.abs(r.left + r.width / 2 - centreX) / (box.width / 2));
-    c.style.scale = (1 - 0.22 * t * t).toFixed(3);
-  }
+  daysEl.classList.toggle('has-earlier', daysEl.scrollLeft > 1);
+  daysEl.classList.toggle('has-later', daysEl.scrollLeft + daysEl.clientWidth < daysEl.scrollWidth - 1);
 }
 daysEl.addEventListener('scroll', () => { carpet.scroll(); syncDaysCarousel(); }, { passive:true });
 new ResizeObserver(() => { carpet.resize(); syncDaysCarousel(); }).observe(daysEl);
@@ -1166,6 +1330,7 @@ function parseMobile(raw){
 
 function checkPhone({ reveal = false } = {}){
   const { digits, error:problem } = parseMobile(phoneEl.value);
+  $('.number strong').hidden = /^[+(0]/.test(phoneEl.value.trim()) || phoneEl.value.replace(/\D/g, '').length > 10;
   state.phone = digits || '';
   $('#send').disabled = !!problem;
   phoneEl.setAttribute('aria-invalid', problem ? 'true' : 'false');
@@ -1196,15 +1361,6 @@ const destinations = [
 ];
 const sky = $('#sky'), idea = $('#idea'), surprise = $('#surprise');
 let island = 0, world, secret = false, resumeIdea = false;
-const stopButtons = destinations.map(([name], index) => {
-  const button = document.createElement('button');
-  button.setAttribute('aria-label', name);
-  button.title = name;
-  button.onclick = () => visit(index);
-  $('#stops').append(button);
-  return button;
-});
-
 function exploreIslands(){
   if (world === undefined){
     world = createIslands($('#world'), REDUCED);
@@ -1247,10 +1403,6 @@ function planItems(){
 function showPlans(){
   press(surprise, secret);
   $$('#plans button').forEach(b => press(b, !secret && state.plans.has(b.textContent)));
-  stopButtons.forEach((b,i) => {
-    b.setAttribute('aria-current', i === island);
-    b.classList.toggle('visited', !secret && destinations[i].slice(1).some(a => state.plans.has(a)));
-  });
   $('#ownIdea').setAttribute('aria-expanded', !idea.hidden);
   const items = planItems();
   $('#toPhone').disabled = !items.length || (!idea.hidden && !idea.value.trim());
@@ -1310,7 +1462,7 @@ $('#send').addEventListener('click', () => {
     'no button dodges': dodges,
   };
 
-  $('#passengers').textContent = (HER_NAME || 'You') + ' & me';
+  $('#passengers').textContent = (HER_NAME || 'Pinky') + ' & me';
   $('#receipt').innerHTML = `
     <dt>When</dt><dd>${esc(plan.when)}</dd>
     <dt>Our itinerary</dt><dd>${esc(plan.plan)}</dd>
@@ -1405,7 +1557,7 @@ async function sendPending(key){
 function confirmDelivery(){
   retryDelivery.hidden = true;
   $('#passTitle').textContent = "It's official.";
-  $('#delivery').textContent = 'Plans sent. I can’t wait to see you.';
+  $('#delivery').textContent = 'I can’t wait to see you.';
   Hearts.burst(34);
 }
 

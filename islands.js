@@ -82,8 +82,6 @@ function createIslands(host, reduced){
       const a = .28 + j*.36;
       puff(g,j%3 ? mint : rose,Math.cos(a)*1.84,.04,Math.sin(a)*1.84,.14,.12,.15);
     }
-    cloud(g,-1.56,-.95,.6,.55);
-    cloud(g,1.51,-.6,.8,.7);
     return g;
   });
 
@@ -208,7 +206,6 @@ function createIslands(host, reduced){
 
   for(const side of [-1,1]){
     cloud(scene,side*3.8,1.6,-3,.65);
-    cloud(scene,side*5,-.63,-4,.84);
     cloud(scene,side*8,1.2,-4,.84);
   }
   const starPoints=[];

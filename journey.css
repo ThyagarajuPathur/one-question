@@ -1,7 +1,6 @@
 /* The sky spans the window so the neighbouring islands stay in sight. */
 #s4.screen{
   padding:0;overflow:hidden;
-  background:linear-gradient(#321946eb,#68346cdc 31%,#ce72a1b0 53%,#fff1f7fa 73%,#fff7fbfa);
   text-align:center;
 }
 /* Only the journey scrolls, so wrapping options and longer itineraries
@@ -12,34 +11,32 @@
   padding-top:max(env(safe-area-inset-top,0px),calc(var(--top-gap,32px) + max(0px,50svh - 395px)));
 }
 .journey > *{flex:none}
-.choices::before{
-  content:"";position:absolute;inset:-110px calc(50% - 50vw) 0;z-index:-1;
-  background:linear-gradient(transparent, #fff1f8 112px, #fff7fbf5);
-}
 .journey h1{
-  color:#fff8f3;font-size:44px;line-height:1.08;letter-spacing:0;
-  margin:0 auto;padding:0 20px;max-width:850px;text-shadow:0 3px 0 #70284b;
+  font-size:clamp(30px,8.7vw,48px);line-height:1.02;
+  margin:0 auto 10px;padding:0 20px;max-width:710px;
 }
 #sky{
-  position:relative;isolation:isolate;height:clamp(260px,39vh,420px);
+  --island-height:clamp(260px,39vh,420px);
+  position:relative;isolation:isolate;height:calc(var(--island-height) + 28px);
   overflow:hidden;user-select:none;-webkit-user-select:none;
 }
 #sky:focus-visible{outline-offset:-4px;border-radius:0}
 #world,#world canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#airship{position:absolute;left:calc(50% - 47px);width:94px;bottom:1%;pointer-events:none;filter:drop-shadow(0 5px 4px #57174b47)}
+#sky:not(.flat) #world{height:var(--island-height)}
+#airship{position:absolute;left:calc(50% - 47px);width:94px;bottom:3%;pointer-events:none;filter:drop-shadow(0 5px 4px #57174b47)}
 #airship svg{display:block;width:100%;transform:perspective(150px) rotateX(39deg) rotateZ(-6deg)}
 #airship canvas{display:block;width:100%;height:auto}
 #airship:has(canvas:not([hidden])) svg,#magicCarpet:has(canvas:not([hidden])) svg{display:none}
 /* The neighbouring islands are the tap targets, with arrows on desktop. */
 #sky button{
   position:absolute;top:0;width:28%;height:100%;cursor:pointer;
-  border:0;background:none;color:#a72b62;
+  border:0;background:none;color:var(--berry);
 }
 #prevIsland{left:0}
 #nextIsland{right:0}
 #sky button svg{
   position:absolute;top:calc(50% - 23px);width:46px;height:46px;padding:10px;
-  border:1px solid #fff9;border-radius:50%;background:#fff9fcf5;box-shadow:0 6px 20px #521c4d42;
+  border:var(--rim);border-radius:50%;background:#fff4efda;box-shadow:0 6px 20px #521c4d42;
   fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;
 }
 #prevIsland svg{left:calc(50vw - min(32vw,235px) - 23px)}
@@ -51,87 +48,124 @@
 #sky.flat{height:126px}
 #sky.flat #airship{bottom:26%;width:126px;left:calc(50% - 63px)}
 .choices{position:relative;flex-grow:1;width:min(740px,100%);margin:0 auto;padding:6px 24px 10px}
-.choices h2,.ticket-wrap h2{font:400 32px/1.12 Caprasimo,Georgia,serif;color:#781947}
-#stops,#plans,#itinerary,.alternatives{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.choices h2,.ticket-wrap h2{font:400 32px/1.12 Caprasimo,Georgia,serif;color:var(--berry)}
+#plans,#itinerary,.alternatives{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
 .choices button:not(.btn){font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
-#stops button{display:grid;place-items:center;background:none;width:32px;height:36px;border:none}
-#stops button::before{content:"";border-radius:10px;width:8px;height:8px;background:#b26691;transition:width .24s}
-#stops button.visited::before{background:#f7bd39;box-shadow:0 0 0 1px #95427a}
-#stops button[aria-current=true]::before{width:24px;background:#ce155f}
-#plans{gap:10px;align-items:stretch}
+#plans{margin-top:16px;gap:10px;align-items:stretch}
 #plans button{
   display:flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid #e6a7c7;border-radius:28px;padding:10px 18px;min-height:48px;
-  color:#591b3b;background:#fffbfe;transition:background .22s,color .22s;
+  border:var(--rim);border-radius:28px;padding:10px 18px;min-height:48px;
+  color:var(--berry);background:#fff4efbe;transition:transform .2s var(--spring),border-color .2s;
 }
-#plans button::before{content:"+";font-size:21px;color:#c8206d;line-height:1}
-#plans button:hover{border-color:#cd1c67}
-#plans button.on{color:white;background:#bb155b;border-color:#bb155b}
+#plans button::before{content:"+";font-size:21px;color:var(--petal);line-height:1}
+#plans button:hover{border-color:var(--berry)}
+#plans button:active{transform:scale(.96)}
+#plans button.on{color:white;background:var(--selected);border-color:var(--selected);box-shadow:0 4px 11px -5px #ab104366}
 #plans button.on::before{content:"\2713";color:white;font-size:17px}
 .alternatives{column-gap:26px;margin:9px 0}
-.alternatives button{color:#992056;background:none;border:0;padding:9px 0;text-decoration:underline;text-underline-offset:4px}
-.alternatives button.on,.alternatives button[aria-expanded=true]{color:#bc0050;text-decoration-thickness:3px}
+.alternatives button{color:var(--petal);background:none;border:0;padding:9px 0;text-decoration:underline;text-underline-offset:4px}
+.alternatives button.on,.alternatives button[aria-expanded=true]{color:var(--berry);text-decoration-thickness:3px}
 #idea{width:min(460px,100%);min-height:72px;display:block;margin:auto;font-size:16px}
 #itinerary{gap:8px;margin:10px auto;max-width:620px}
-#itinerary::before{content:"Our itinerary";font:700 22px Caveat,cursive;color:#84204e}
+#itinerary::before{content:"Our itinerary";font:700 22px Caveat,cursive;color:var(--petal)}
 #itinerary button{
-  background:none;border:0;border-bottom:1px dashed #d56094;padding:5px;color:var(--plum);
+  background:none;border:0;border-bottom:1px dashed #d56094;padding:5px;color:var(--petal);
   overflow-wrap:anywhere;max-width:100%;animation:route-in .32s var(--ease) backwards;
 }
-#itinerary button::after{content:" \00D7";color:#b00a50}
+#itinerary button::after{content:" \00D7"}
 @keyframes route-in{from{opacity:0;transform:translateX(-9px)}}
 #s4 .foot{
-  flex:none;width:min(740px,100%);margin:0;padding:12px 24px max(24px,env(safe-area-inset-bottom,0px));
-  padding-inline:max(24px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-  display:grid;grid-template-columns:1fr auto 1fr;gap:6px;
+  flex:none;width:min(100%,740px);margin:0;padding:12px 24px var(--control-bottom);
+  padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  justify-content:space-between;flex-wrap:nowrap;
 }
-#s4 .foot .btn{justify-self:start}
-#s4 .foot #toPhone{grid-column:3;justify-self:end}
-#s4 .bg-sound{position:static;padding:10px 12px;box-shadow:none;background:none;color:#9c1952}
-#s4 .ghost{background:#fff8fc;color:#b61056}
-.ticket-wrap{width:min(480px,100%);text-align:center;margin:auto}
-.ticket-wrap h1{color:#fff4fa;text-shadow:0 3px 0 #842250;font-size:48px;letter-spacing:0}
-#boardingPass{background:#fff9fc;box-shadow:var(--shadow);border-radius:18px;overflow:hidden;text-align:left}
+body:has(#s4.active) #stage:not([inert]) ~ #media{bottom:calc(var(--control-bottom) + 3px)}
+.ticket-wrap{flex:none;width:min(460px,100%);text-align:center;margin:auto}
+.ticket-wrap h1{font-size:clamp(36px,12vw,58px);margin-bottom:43px}
+#boardingPass{
+  background:#fff8f1ed;box-shadow:0 10px 27px -15px #a7244c55;border:1px solid white;
+  border-radius:22px;overflow:hidden;margin-inline:8px;text-align:left;transform:rotate(-2deg);
+}
 #s6.active #boardingPass{animation:issue .65s var(--ease)}
-@keyframes issue{from{transform:translateY(32px) rotate(-4deg);opacity:.3}}
-#boardingPass header,#boardingPass footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 24px;font-weight:800}
-#boardingPass header{background:#68235b;color:white;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:20px}
-#boardingPass svg{width:76px;flex:none}
-.ticket-main{padding:24px}
-.ticket-main h2{font-size:28px}
-.ticket-main .hand{margin-top:4px;overflow-wrap:anywhere}
+@keyframes issue{from{transform:translateY(20px) scale(.97);opacity:.3}}
+#boardingPass header,#boardingPass footer{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 24px;font-weight:800;background:#ffccd858;
+}
+#boardingPass header{border-bottom:1px solid #ed9baf;color:var(--petal);font:600 23px/1 Caveat,cursive}
+#boardingPass header svg{width:76px;flex:none}
+.ticket-main{padding:24px;text-align:center}
+.ticket-main h2{font-size:28px;letter-spacing:-.02em}
+.ticket-main .hand{margin-top:7px;transform:rotate(-4deg);overflow-wrap:anywhere}
 #receipt{margin-top:16px}
-#receipt dt{color:#a51b56;font-weight:800;font-size:13px;margin-top:12px}
+#receipt dt{color:var(--petal);font-weight:800;font-size:13px;margin-top:12px}
 #receipt dd{font-size:17px;font-weight:700;overflow-wrap:anywhere}
-#boardingPass footer{font-size:13px;border-top:2px dashed #e3abcd;background:#ffebf5}
-#boardingPass strong{display:block;font-size:17px}
-#boardingPass i{height:36px;width:30%;background:repeating-linear-gradient(90deg,#531937 0 2px,transparent 2px 4px,#531937 4px 8px,transparent 8px 10px,#531937 10px 11px,transparent 11px 15px)}
-#delivery{color:#fff;background:#471137d9;border-radius:10px;padding:10px;margin:16px auto 0;width:fit-content;font-weight:700}
+#boardingPass footer{font-size:13px;color:var(--petal);border-top:1px dashed #ed9baf}
+#boardingPass strong{display:block;color:var(--berry);font-size:17px}
+#boardingPass i{height:36px;width:30%;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 8px,transparent 8px 10px,currentColor 10px 11px,transparent 11px 15px)}
+#memoryLink{
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 12px;
+  border-top:1px solid #ed9baf70;color:var(--selected);text-align:center;text-wrap:balance;
+  font:700 clamp(20px,5.7vw,25px)/1.1 Caveat,cursive;text-decoration:none;
+}
+#memoryLink svg{width:30px;flex:none}
+#memoryLink span{text-decoration:underline;text-decoration-color:#eb91a9;text-decoration-thickness:1px;text-underline-offset:4px}
+#memoryLink:is(:hover,:active){background:#ffe3eb}
+#memoryLink:focus-visible{outline-offset:-5px}
+#memoryPlayer{
+  margin:auto;width:min(90vw,440px,calc((100dvh - 116px) * 9 / 16));
+  background:transparent;border:none;text-align:center;
+}
+#memoryPlayer::backdrop{background:#230e1bec}
+#memoryPlayer video{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:black}
+#memoryPlayer a{display:block;padding:10px;color:white}
+#memoryPlayer button{
+  margin-top:14px;min-height:44px;padding:0 18px;border:none;border-radius:99px;
+  font:800 15px Nunito,system-ui,sans-serif;background:#fff5f3;color:var(--berry);cursor:pointer;
+}
+#delivery{font:600 26px/1.15 Caveat,cursive;transform:rotate(-4deg);margin:22px auto 0}
 #retryDelivery{margin-top:14px}
 @media(max-width:680px){
-  .journey{--top-gap:22px}
-  .journey h1{font-size:32px;max-width:420px}
-  #sky{height:clamp(224px,32vh,305px)}
+  .journey{--top-gap:clamp(22px,6svh,46px)}
+  .journey h1{max-width:430px}
+  body:has(#s4.active) #stage:not([inert]) ~ #media button{padding:0;width:44px}
+  body:has(#s4.active) #stage:not([inert]) ~ #media span{display:none}
+  #sky{--island-height:clamp(224px,32vh,305px)}
   #airship{width:74px;left:calc(50% - 37px)}
   .choices{padding:7px 14px 10px}
-  .choices h2{font-size:25px}
+  .choices h2{font-size:28px}
   #plans{gap:7px}
   .choices button:not(.btn){font-size:14px}
   #plans button{min-height:42px;padding:8px 11px;gap:5px}
-  .alternatives{column-gap:18px;margin:7px 0}
-  #s4 .foot{padding-inline:19px}
-  #s4 .foot .bg-sound{padding:11px}
-  #s4 .foot #bgSoundLabel{display:none}
-  #s4 .foot #toPhone{padding-inline:1.3em}
+  .alternatives{column-gap:18px;margin:12px 0}
+  #s4 .foot .btn{padding-inline:1.3em}
   #s4 .foot .ghost{padding-inline:1em}
-  .ticket-wrap h1{font-size:37px}
-  .ticket-main h2{font-size:23px}
-  .ticket-main,#boardingPass header,#boardingPass footer{padding:16px}
+  .ticket-main h2{font-size:24px}
+  .ticket-main{padding:20px 16px 23px}
+  #boardingPass header,#boardingPass footer{padding:13px 20px}
+  #receipt dd{font-size:16px}
 }
 @media(max-width:360px){
+  #s4 .foot .btn{padding-inline:12px}
   .journey h1{font-size:26px}
-  #sky{height:206px}
+  #sky{--island-height:206px}
   .choices h2{font-size:22px}
+  .ticket-main h2{font-size:20px}
+  #boardingPass header{font-size:20px;gap:6px}
+  #boardingPass header svg{width:60px}
+  #boardingPass footer,.ticket-main,#boardingPass header{padding:12px 14px}
+  #boardingPass footer{gap:8px}
+  #boardingPass strong{font-size:15px;white-space:nowrap}
+  #memoryLink{font-size:18px;padding:11px 8px;gap:7px}
+  #memoryLink svg{width:25px}
+}
+@media(max-height:650px){
+  .journey{--top-gap:18px}
+  .ticket-wrap h1{margin-bottom:26px}
+  #delivery{margin-top:16px}
+  .ticket-main{padding-block:12px}
+  #receipt,#receipt dt{margin-top:7px}
+  #boardingPass header,#boardingPass footer{padding-block:9px}
 }
 @media(prefers-reduced-motion:reduce){
   #s6.active #boardingPass,#itinerary button{animation:none}
