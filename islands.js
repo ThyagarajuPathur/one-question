@@ -217,7 +217,7 @@ function createIslands(host, reduced){
   stars.setAttribute('position',new THREE.Float32BufferAttribute(starPoints,3));
   scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0xffecac,size:.045})));
 
-  let frame, target=0, position=0, last=0, time=0, dragStart=null;
+  let frame, target=0, position=0, last=0, time=0;
   const gap=()=>Math.max(4.3,Math.min(7,camera.right*.66));
   function draw(){
     const spacing=gap();
@@ -252,10 +252,8 @@ function createIslands(host, reduced){
     const dt=Math.min(.055,(now-last)/1000);
     last=now;
     time+=dt;
-    if (dragStart===null){
-      position+=(target-position)*(1-Math.exp(-dt*14));
-      if (Math.abs(target-position)<.001) position=target;
-    }
+    position+=(target-position)*(1-Math.exp(-dt*14));
+    if (Math.abs(target-position)<.001) position=target;
     draw();
     frame=requestAnimationFrame(tick);
   }
@@ -265,18 +263,7 @@ function createIslands(host, reduced){
       last=performance.now();
       if (!reduced && !frame) frame=requestAnimationFrame(tick);
     },
-    drag(dx){
-      // Convert CSS pixels to the same island spacing used by the camera.
-      if (dragStart===null) dragStart=position;
-      const step=gap()*host.clientWidth/(2*camera.right);
-      const distance=Math.abs(dx)/step;
-      // Resist pulling beyond the next island without losing contact.
-      const travel=distance<=1 ? distance : 1+.12*Math.tanh((distance-1)/.12);
-      position=dragStart-Math.sign(dx)*travel;
-      if (reduced) draw();
-    },
     move(index,direction){
-      dragStart=null;
       const n=islands.length;
       target+=direction*THREE.MathUtils.euclideanModulo((index-target)*direction,n);
       if (reduced){ position=target; draw(); }

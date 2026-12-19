@@ -22,27 +22,31 @@
 }
 #sky{
   position:relative;isolation:isolate;height:clamp(260px,39vh,420px);
-  /* A curved swipe must stay with the islands even when the itinerary overflows. */
-  overflow:hidden;touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;
+  overflow:hidden;user-select:none;-webkit-user-select:none;
 }
-#sky:active{cursor:grabbing}
 #sky:focus-visible{outline-offset:-4px;border-radius:0}
 #world,#world canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #airship{position:absolute;left:calc(50% - 47px);width:94px;bottom:1%;pointer-events:none;filter:drop-shadow(0 5px 4px #57174b47)}
 #airship svg{display:block;width:100%;transform:perspective(150px) rotateX(39deg) rotateZ(-6deg)}
 #airship canvas{display:block;width:100%;height:auto}
 #airship:has(canvas:not([hidden])) svg,#magicCarpet:has(canvas:not([hidden])) svg{display:none}
+/* The neighbouring islands are the tap targets, with arrows on desktop. */
 #sky button{
-  position:absolute;top:calc(50% - 23px);border:1px solid #fff9;cursor:pointer;
-  width:46px;height:46px;border-radius:50%;background:#fff9fcf5;color:#a72b62;
-  display:grid;place-items:center;box-shadow:0 6px 20px #521c4d42;
+  position:absolute;top:0;width:28%;height:100%;cursor:pointer;
+  border:0;background:none;color:#a72b62;
 }
-#sky button:hover{background:white;color:#e5227d}
-#sky button svg{width:24px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5}
-#prevIsland{right:calc(50% + min(32%,235px))}
-#nextIsland{left:calc(50% + min(32%,235px))}
+#prevIsland{left:0}
+#nextIsland{right:0}
+#sky button svg{
+  position:absolute;top:calc(50% - 23px);width:46px;height:46px;padding:10px;
+  border:1px solid #fff9;border-radius:50%;background:#fff9fcf5;box-shadow:0 6px 20px #521c4d42;
+  fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;
+}
+#prevIsland svg{left:calc(50vw - min(32vw,235px) - 23px)}
+#nextIsland svg{right:calc(50vw - min(32vw,235px) - 23px)}
+#sky button:hover svg{background:white;color:#e5227d}
 @media(max-width:680px), (hover:none) and (pointer:coarse){
-  #sky button{display:none}
+  #sky:not(.flat) button svg{display:none}
 }
 #sky.flat{height:126px}
 #sky.flat #airship{bottom:26%;width:126px;left:calc(50% - 63px)}
