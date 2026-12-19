@@ -79,7 +79,6 @@
   padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   justify-content:space-between;flex-wrap:nowrap;
 }
-body:has(#s4.active) #stage:not([inert]) ~ #media{bottom:calc(var(--control-bottom) + 3px)}
 .ticket-wrap{flex:none;width:min(460px,100%);text-align:center;margin:auto}
 .ticket-wrap h1{font-size:clamp(36px,12vw,58px);margin-bottom:43px}
 #boardingPass{
@@ -128,8 +127,6 @@ body:has(#s4.active) #stage:not([inert]) ~ #media{bottom:calc(var(--control-bott
 @media(max-width:680px){
   .journey{--top-gap:clamp(22px,6svh,46px)}
   .journey h1{max-width:430px}
-  body:has(#s4.active) #stage:not([inert]) ~ #media button{padding:0;width:44px}
-  body:has(#s4.active) #stage:not([inert]) ~ #media span{display:none}
   #sky{--island-height:clamp(224px,32vh,305px)}
   #airship{width:74px;left:calc(50% - 37px)}
   .choices{padding:7px 14px 10px}

@@ -61,8 +61,7 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 .said-yes .fallback-hearts span:nth-child(2){color:#78baff}
 
 /* ---------- stage ---------- */
-/* clip, not hidden: a hidden box can still be scrolled by focus / scroll-into-view,
-   which would shove every screen up under the song player, out of reach */
+/* Prevent focus changes from scrolling the entire stage. */
 #stage{position:fixed;inset:0;z-index:2;overflow:hidden;overflow:clip}
 .screen{
   position:absolute;inset:0;
@@ -70,7 +69,8 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
      beyond reach of the scrollbar. `margin:auto` on .card centres safely. */
   display:flex;flex-direction:column;align-items:center;
   padding:max(clamp(18px,4vw,40px),env(safe-area-inset-top,0px))
-    max(clamp(16px,5vw,32px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+    max(clamp(16px,5vw,32px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))
+    max(clamp(18px,4vw,40px),env(safe-area-inset-bottom,0px));
   overflow-y:auto;overscroll-behavior:contain;
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translate3d(0,26px,0) scale(.975);
@@ -80,11 +80,6 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 .screen.leaving{transform:translate3d(0,-26px,0) scale(.975)}
 .celebrating #s1{opacity:0;transform:scale(.86);pointer-events:none;transition:.3s ease-in}
 .celebrating #scrim{opacity:0}
-
-/* Keep the scrollable content clear of the music and video buttons. */
-#s2,#s3,#s5,#s6{bottom:calc(52px + var(--control-bottom));padding-bottom:8px}
-#stage[inert]{visibility:hidden}
-#stage[inert] .screen{visibility:hidden;transition:none}
 
 /* The question sits directly among the hearts, like a handwritten note. */
 .letter{margin:auto;text-align:center;color:var(--berry);max-width:100%}
@@ -98,7 +93,6 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 @media(prefers-reduced-motion:no-preference){
   .active :is(.letter,.pen) path.underline{animation:underline .55s var(--ease) .25s backwards;stroke-dasharray:1}
   @keyframes underline{from{stroke-dashoffset:1}}
-  .said-yes #media{animation:reveal .5s var(--ease) .32s backwards}
   .said-yes #s2.active .mail{animation:unseal .65s var(--spring) both}
   .said-yes #s2.active h1{animation:reveal .52s var(--ease) .12s both}
   .said-yes #s2.active #reactNote{animation:reveal .52s var(--ease) .22s both}
@@ -108,32 +102,6 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 }
 .pen{position:relative;display:inline-block}
 .btn svg{width:1em;margin-left:4px;vertical-align:-2px;fill:currentColor}
-
-/* One inline player for music and the optional landscape view. */
-#bgvid{
-  position:fixed;inset:0;margin:auto;z-index:4;
-  width:min(92vw,960px,calc((100dvh - 2 * (var(--control-bottom) + 62px)) * 16 / 9));
-  aspect-ratio:16/9;height:fit-content;pointer-events:none;visibility:hidden;
-}
-#bgVideo{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#160e1b;border-radius:16px;box-shadow:0 14px 42px #8e244534}
-#bgvid[aria-hidden="false"]{visibility:visible}
-#media{
-  position:fixed;z-index:5;bottom:var(--control-bottom);right:max(16px,env(safe-area-inset-right,0px));
-  display:flex;align-items:center;gap:8px;
-}
-#media button{
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
-  font:800 13px Nunito,system-ui,sans-serif;color:var(--berry);
-  background:#fff8f4bb;border:1px solid #ac104436;border-radius:999px;
-  padding:9px 14px;cursor:pointer;
-}
-#media button:hover{background:#fff7f4}
-#media svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#media [aria-pressed=false] .ic-on,#media [aria-pressed=true] .ic-off{display:none}
-#media #playback{width:44px;padding:0}
-#stage[inert] ~ #media,body:has(#s4.active) #media{left:50%;right:auto;transform:translateX(-50%);width:max-content}
-#stage[inert] ~ #media button{padding-inline:11px}
-#mediaError{position:fixed;bottom:calc(var(--control-bottom) + 50px);left:0;width:100%;text-align:center;z-index:6;font-weight:800}
 
 .card{width:min(560px,100%);margin:auto;flex:none;text-align:center}
 .card.wide{width:min(680px,100%)}
@@ -302,11 +270,10 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=13">
+<link rel="stylesheet" href="journey.css?v=14">
 </head>
 <body>
 
-<div id="bgvid" aria-hidden="true"><video id="bgVideo" aria-label="Dancin’ music video" muted loop playsinline preload="none" poster="assets/dancin-poster.jpg" disablepictureinpicture></video></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="scrim" aria-hidden="true"></div>
 <div class="edge" aria-hidden="true"></div>
@@ -505,24 +472,6 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
   <a href="https://www.instagram.com/reel/DR-qAXqEmxQ/" target="_blank" rel="noopener noreferrer" hidden>Watch on Instagram</a>
   <form method="dialog"><button type="submit" autofocus>✕ &nbsp; Close</button></form>
 </dialog>
-
-<div id="media" role="group" aria-label="Media controls" hidden>
-  <button id="videoToggle" type="button" aria-controls="bgvid" aria-pressed="false" aria-label="Show video">
-    <svg viewBox="0 0 24 24" class="ic-off" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4"/></svg>
-    <svg viewBox="0 0 24 24" class="ic-on" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-    <span>Video</span>
-  </button>
-  <button id="playback" type="button" aria-label="Play" aria-pressed="false" hidden>
-    <svg viewBox="0 0 24 24" class="ic-off" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg>
-    <svg viewBox="0 0 24 24" class="ic-on" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
-  </button>
-  <button id="bgSound" type="button" aria-pressed="false" aria-label="Turn sound on">
-    <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
-    <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
-    <span id="bgSoundLabel">Sound off</span>
-  </button>
-</div>
-<p id="mediaError" role="status" hidden>Couldn’t play the video. Try again.</p>
 
 <button id="no" tabindex="-1" aria-hidden="true">No</button>
 
@@ -736,7 +685,6 @@ const Hearts = (() => {
       });
       raf = requestAnimationFrame(frame);
     },
-    celebrationDuration: REDUCED ? 0 : settleAt * 1000,
     celebrate(){
       document.body.classList.add('said-yes');
       if (mesh) celebrationStart = performance.now();
@@ -919,84 +867,10 @@ const REACTIONS = {
           cta:   "Fine, let's plan it 🙄" }
 };
 
-/* The music and the inline video share one playhead and mute setting. */
-const bgVideo = $('#bgVideo'), soundBtn = $('#bgSound');
-const videoToggle = $('#videoToggle'), playback = $('#playback'), stage = $('#stage');
-let musicTimer, resumeClip = false;
-function syncSound(){
-  const on = !bgVideo.muted;
-  soundBtn.setAttribute('aria-pressed', on);
-  soundBtn.setAttribute('aria-label', on ? 'Mute video' : 'Turn sound on');
-  $('#bgSoundLabel').textContent = on ? 'Sound on' : 'Sound off';
-}
-function syncPlayback(){
-  playback.setAttribute('aria-pressed', !bgVideo.paused);
-  playback.setAttribute('aria-label', bgVideo.paused ? 'Play' : 'Pause');
-}
-function playClip(){
-  $('#mediaError').hidden = true;
-  bgVideo.play().catch(error => {
-    if (error.name === 'AbortError') return;
-    // If automatic sound is blocked, the Sound button still works on a tap.
-    $('#mediaError').hidden = !stage.inert && error.name === 'NotAllowedError';
-    bgVideo.muted = true;
-    syncSound();
-    syncPlayback();
-  });
-}
-function startSound(){
-  clearTimeout(musicTimer);
-  bgVideo.muted = false;
-  syncSound();
-  if (document.hidden) resumeClip = true;
-  else playClip();
-}
-function showVideo(show){
-  // Keep the active step mounted, including any selections and scroll position.
-  stage.inert = show;
-  $('#bgvid').setAttribute('aria-hidden', !show);
-  videoToggle.setAttribute('aria-pressed', show);
-  videoToggle.setAttribute('aria-label', show ? 'Close video' : 'Show video');
-  $('span', videoToggle).textContent = show ? 'Close' : 'Video';
-  playback.hidden = !show;
-  $('#mediaError').hidden = true;
-  if (show) startSound();
-  else if (bgVideo.muted) bgVideo.pause();
-  else if (bgVideo.paused) bgVideo.muted = true;
-  videoToggle.focus({ preventScroll:true });
-}
-videoToggle.onclick = () => showVideo(!stage.inert);
-document.addEventListener('keydown', e => {
-  if (stage.inert && e.key === 'Escape') showVideo(false);
-});
-playback.onclick = () => bgVideo.paused ? playClip() : bgVideo.pause();
-soundBtn.onclick = () => {
-  if (bgVideo.muted) return startSound();
-  bgVideo.muted = true;
-  if (!stage.inert) bgVideo.pause();
-  syncSound();
-};
-bgVideo.addEventListener('volumechange', syncSound);
-bgVideo.addEventListener('play', syncPlayback);
-bgVideo.addEventListener('pause', syncPlayback);
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden){
-    resumeClip = !bgVideo.paused;
-    bgVideo.pause();
-  } else if (resumeClip && (stage.inert || !bgVideo.muted)){
-    playClip();
-  }
-});
-
-// The boarding pass clip loads only on request and never competes with the song.
+// Load the boarding pass clip only when she opens it.
 const memoryLink = $('#memoryLink'), memoryPlayer = $('#memoryPlayer');
 const memoryVideo = $('video', memoryPlayer);
 memoryLink.onclick = e => {
-  clearTimeout(musicTimer);
-  resumeClip = false;
-  bgVideo.pause();
-  bgVideo.muted = true;
-  syncSound();
   if (!memoryPlayer.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   memoryPlayer.showModal();
@@ -1026,16 +900,9 @@ renderReaction('yes');
 
 function accept(answer){
   if (state.answer) return;
-  bgVideo.src = 'assets/dancin-bg.mp4';
   state.answer = answer;
   const delay = answer === 'yes' ? Hearts.celebrate() : 0;
-  if (answer === 'yes'){
-    // Load on the tap so the same player is ready when the hearts settle.
-    bgVideo.preload = 'auto';
-    bgVideo.load();
-    if (Hearts.celebrationDuration) musicTimer = setTimeout(startSound, Hearts.celebrationDuration);
-    else startSound();
-  } else renderReaction(answer);
+  if (answer !== 'yes') renderReaction(answer);
   if (delay) document.body.classList.add('celebrating');
   noBtn.classList.remove('live');
   $('#s1').inert = true;
@@ -1044,7 +911,6 @@ function accept(answer){
     document.body.classList.remove('celebrating');
     document.body.classList.add('answered');
     go('s2');
-    $('#media').hidden = false;
   }, delay || 220);
 }
 yesBtn.addEventListener('click', () => accept('yes'));
