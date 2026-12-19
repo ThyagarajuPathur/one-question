@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffebf4">
 <title>One Question</title>
 <meta name="description" content="There are two buttons. Only one of them works.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
@@ -20,6 +21,8 @@
    gold    #FFC94D   selected highlight
    ============================================================ */
 :root{
+  --edge-top:#ffebf4; --edge-bottom:#ffc6de;
+  background-color:var(--edge-top);
   --blush:#FFE9F3; --cotton:#FFF7FB; --gum:#FF6FA5; --magenta:#E5227D;
   --plum:#4A1533; --plum-soft:#8A557080; --gold:#FFC94D;
   --card: rgba(255,247,251,.72);
@@ -28,45 +31,134 @@
   --ease: cubic-bezier(.22,1,.36,1);
   --spring: cubic-bezier(.34,1.56,.64,1);
   --t: .62s;
+  /* the song is a full-screen background layer now (see #bgvid below) */
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* class-based display rules outrank the UA style for [hidden] — restore it */
 [hidden]{display:none !important}
 html,body{height:100%}
+/* Match the video's black edges after the plum scrim is applied. */
+html:has(body.has-bgvid){--edge-top:#1b0812;--edge-bottom:#1c0813}
+html:has(body.has-bgvid.calm){--edge-top:#260b1b;--edge-bottom:#260b1b}
+html:has(#s4.active){--edge-top:#321946;--edge-bottom:#fff7fb}
 body{
   font-family:'Nunito',ui-rounded,system-ui,sans-serif;
   color:var(--plum);
   background:
     radial-gradient(120% 90% at 15% 0%, #FFF3F8 0%, transparent 55%),
     radial-gradient(100% 80% at 85% 100%, #FFC7DF 0%, transparent 60%),
-    linear-gradient(160deg,#FFE9F3 0%,#FFD3E6 55%,#FFC0DB 100%);
+    linear-gradient(160deg,#FFE9F3 0%,#FFD3E6 55%,#FFC0DB 100%) var(--edge-bottom);
   background-attachment:fixed;
   overflow:hidden;
   -webkit-font-smoothing:antialiased;
 }
 
-/* ---------- 3D layer ---------- */
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+/* Safari extends solid fixed edges behind its controls. Fade the page
+   into those colors without putting a layer over the buttons. */
+@media (pointer:coarse){
+  .edge{
+    position:fixed;left:0;right:0;z-index:3;height:6px;pointer-events:none;
+    background-color:var(--edge-top);top:0;
+  }
+  .edge.bottom{top:auto;bottom:0;background-color:var(--edge-bottom)}
+  .edge::after{
+    content:"";position:absolute;inset:100% 0 auto;height:24px;
+    background:linear-gradient(var(--edge-top),transparent);
+  }
+  .edge.bottom::after{
+    inset:auto 0 100%;background:linear-gradient(to top,var(--edge-bottom),transparent);
+  }
+}
+
+/* ---------- 3D layer + song background ----------
+   layer order: #bgvid (the clip) → #bg (hearts, faint over it) → #scrim → #stage */
+#bgvid{position:fixed;inset:0;z-index:0;overflow:hidden;background:#2A0E22;opacity:0;transition:opacity .9s var(--ease)}
+#bgvid video{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block;pointer-events:none}
+body.has-bgvid #bgvid{opacity:1}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;transition:opacity 1.2s var(--ease)}
+body.has-bgvid #bg{opacity:.18}   /* hearts dim to a sparkle over the clip; bursts still land */
 #scrim{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(80% 60% at 50% 45%, rgba(255,240,247,.72), rgba(255,225,239,.35) 70%, transparent);
   opacity:0;transition:opacity .8s var(--ease)}
 body.calm #scrim{opacity:1}
+/* over moving video the scrim turns plum: darker at the edges, calm screens darker still */
+body.has-bgvid #scrim{opacity:1;
+  background:
+    radial-gradient(75% 60% at 50% 45%, rgba(255,240,247,.30), transparent 70%),
+    linear-gradient(180deg, rgba(74,21,51,.36), rgba(74,21,51,.14) 32%, rgba(74,21,51,.12) 58%, rgba(74,21,51,.38))}
+body.has-bgvid.calm #scrim{
+  background:
+    radial-gradient(75% 60% at 50% 45%, rgba(255,240,247,.30), transparent 70%),
+    linear-gradient(180deg, rgba(74,21,51,.52), rgba(74,21,51,.34) 35%, rgba(74,21,51,.30) 60%, rgba(74,21,51,.52))}
 
 /* ---------- stage ---------- */
-#stage{position:fixed;inset:0;z-index:2;overflow:hidden}
-.screen{
+/* clip, not hidden: a hidden box can still be scrolled by focus / scroll-into-view,
+   which would shove every screen up under the song player, out of reach */
+#stage{position:fixed;inset:0;z-index:2;overflow:hidden;overflow:clip}
+.screen,.intro{
   position:absolute;inset:0;
   /* no justify-content:center — it clips the top of overflowing content
      beyond reach of the scrollbar. `margin:auto` on .card centres safely. */
   display:flex;flex-direction:column;align-items:center;
-  padding:clamp(18px,4vw,40px) clamp(16px,5vw,32px);
+  padding:max(clamp(18px,4vw,40px),env(safe-area-inset-top,0px))
+    max(clamp(16px,5vw,32px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
   overflow-y:auto;overscroll-behavior:contain;
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translate3d(0,26px,0) scale(.975);
   transition:opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
 }
-.screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.screen.active,.intro:has(.active){opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
 .screen.leaving{transform:translate3d(0,-26px,0) scale(.975)}
+
+/* ---------- over the clip: solidify surfaces just enough to stay readable ----------
+   scoped to body.has-bgvid, so s1 (before she answers) keeps the original airy card */
+body.has-bgvid .card{background:rgba(255,247,251,.88);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+body.has-bgvid .chip{background:rgba(255,255,255,.85)}
+body.has-bgvid :is(input[type=date],input[type=tel],textarea){background:rgba(255,255,255,.88)}
+body.has-bgvid .screen{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+/* Both messages size one frame. Only the contents fade when the video starts. */
+.intro{padding-block:80px}
+.intro .card{
+  display:grid;grid-template-columns:minmax(0,1fr);flex:none;
+  transition:background-color .65s var(--ease),backdrop-filter .65s var(--ease);
+}
+#s1,#s2{
+  position:static;grid-area:1/1;align-items:stretch;overflow:visible;
+  padding:0;transform:none;
+  transition:opacity .22s var(--ease),visibility 0s linear .22s;
+}
+/* Make the incoming heading focusable immediately, before the fade-in. */
+#s1.active,#s2.active{transition:opacity .22s var(--ease) .15s}
+.intro .row{margin-top:auto}
+#s1 h1,#reactNote{margin-bottom:30px}
+@media(max-height:500px){
+  .intro{padding-top:16px}
+  .intro .card{padding-block:22px}
+}
+/* a selected chip keeps its pink fill over the clip — without this the solidify
+   above (higher specificity than .chip.on) paints it white while its text
+   stays white, and the picked day looks blank */
+body.has-bgvid .chip.on{background:linear-gradient(170deg,#FF8FBB,#FF4E93);color:#fff;border-color:transparent}
+
+/* ---------- sound toggle — appears with the clip, bottom-right, always reachable ---------- */
+.bg-sound{
+  position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:45;
+  display:flex;align-items:center;gap:8px;
+  font:inherit;font-size:14px;font-weight:800;color:var(--magenta);
+  background:rgba(255,247,251,.92);border:1px solid var(--line);border-radius:999px;
+  padding:10px 16px;cursor:pointer;box-shadow:0 10px 24px -12px rgba(120,10,64,.55);
+  opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.bg-sound.show{opacity:1;transform:none;pointer-events:auto}
+.bg-sound svg{width:18px;height:18px;flex:none}
+.bg-sound .ic-on{display:none}
+.bg-sound[aria-pressed="true"] .ic-on{display:block}
+.bg-sound[aria-pressed="true"] .ic-off{display:none}
+.bg-sound.pulse{animation:pulseRing 1.6s var(--ease) 2}
+@keyframes pulseRing{from{box-shadow:0 10px 24px -12px rgba(120,10,64,.55),0 0 0 0 rgba(229,34,125,.45)}
+  to{box-shadow:0 10px 24px -12px rgba(120,10,64,.55),0 0 0 14px rgba(229,34,125,0)}}
 
 /* ---------- card ---------- */
 .card{
@@ -100,13 +192,7 @@ h1 .soft{color:var(--gum)}
 #s2 .soft{white-space:nowrap}
 .lede{font-size:clamp(15px,2.3vw,18.5px);line-height:1.55;color:#7A3559;max-width:46ch;margin-inline:auto}
 .card.wide .lede{margin-inline:0}
-.hand{font-family:'Caveat',cursive;font-size:clamp(19px,3vw,24px);color:#B4306E;line-height:1.3}
-.sect-label{
-  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--gum);display:flex;align-items:center;gap:10px;margin:0 0 14px;
-}
-.sect-label::after{content:"";flex:1;height:1px;background:var(--line)}
-
+.hand{font-family:'Caveat',cursive;font-size:clamp(19px,3vw,24px);color:#B4306E;line-height:1.3;text-wrap:balance}
 /* ---------- buttons ---------- */
 .btn{
   font-family:'Nunito',sans-serif;font-size:clamp(17px,2.6vw,20px);font-weight:800;
@@ -144,20 +230,34 @@ h1 .soft{color:var(--gum)}
 #no.surrender{background:linear-gradient(170deg,#FFD9E9,#FFB9D6);border-color:transparent}
 
 /* ---------- chips ---------- */
-.grid{display:grid;gap:10px}
-.qtimes{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
-.qtimes .top{font-size:17px}
-.qtimes .sub{display:block;font-size:13px;font-weight:700;opacity:.62;margin-top:2px}
-.linky{
-  display:block;margin:12px auto 0;background:none;border:none;cursor:pointer;
-  font-family:'Caveat',cursive;font-size:19px;color:#B4306E;text-decoration:underline;
-  text-underline-offset:3px;text-decoration-thickness:1px;padding:4px 8px;
-}
-.linky:hover{color:var(--magenta)}
-.times{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));max-height:250px;overflow-y:auto;padding:4px 6px 4px 2px;
-  -webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
-.picks{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
-.quick{display:flex;gap:9px;flex-wrap:wrap}
+/* days carousel — one swipeable row for 22 Dec → 5 Jan, magic carpet on top */
+.days-range{position:relative;height:154px;pointer-events:none}
+.range-end{position:absolute;top:17px;left:3px;color:#ac386e;font-size:13px;font-weight:800;text-transform:uppercase}
+.range-end:last-child{left:auto;right:3px}
+.days-lane{display:block;position:absolute;inset:0}
+.lane-moon,.lane-cloud{position:absolute;left:50%;transform:translateX(-50%)}
+.lane-moon{top:0;width:52px;filter:drop-shadow(0 3px 7px #ffbc5459)}
+.lane-cloud{width:min(18%,86px);top:16px;filter:drop-shadow(0 3px 4px #a8588526);
+  animation:cloudDrift 7s ease-in-out infinite alternate}
+.cloud-a{left:35%}
+.cloud-b{left:65%;top:9px;animation-delay:-4s}
+@keyframes cloudDrift{from{translate:-5px 0}to{translate:5px -3px}}
+.carpet{position:absolute;left:0;bottom:0;width:min(158px,23%);aspect-ratio:2;will-change:transform}
+.carpet svg,.carpet canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.carpet svg{height:68%;top:16%}
+.carpet::before{content:"";position:absolute;bottom:0;left:18%;width:64%;height:9%;
+  background:#63266c42;filter:blur(4px);border-radius:50%}
+.carpet::after{content:"";position:absolute;top:4%;left:2%;width:8%;aspect-ratio:1;
+  background:#f5a62a;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+  animation:glint 1.5s ease-in-out infinite alternate}
+.carpet.reverse::after{left:91%}
+@keyframes glint{from{transform:scale(.5);opacity:.45}to{transform:translateY(-6px) scale(1.1)}}
+.days{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scroll-padding-inline:2px;padding:6px 2px 12px;cursor:grab;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
+.days::-webkit-scrollbar{display:none}
+.days.dragging{cursor:grabbing;scroll-snap-type:none}
+.days .chip.day{flex:0 0 calc((100% - 40px) / 5.35);scroll-snap-align:center;min-height:112px;justify-content:center;border-radius:20px}
 
 .chip{
   font:inherit;text-align:left;cursor:pointer;
@@ -171,19 +271,25 @@ h1 .soft{color:var(--gum)}
 @keyframes pop{to{opacity:1;transform:none}}
 .chip:hover{transform:translateY(-3px);background:#fff;border-color:rgba(229,34,125,.34)}
 .chip{display:flex;align-items:center;gap:9px;text-align:left}
-.chip .em{font-size:21px;line-height:1;flex:none}
-.chip .nm{font-weight:800;font-size:14.5px;line-height:1.2}
 .chip .note{font-family:'Caveat',cursive;font-size:16.5px;color:#A8517F;display:block;margin-top:1px;line-height:1.15}
 .chip.on{
   background:linear-gradient(170deg,#FF8FBB,#FF4E93);color:#fff;border-color:transparent;
   box-shadow:0 12px 24px -14px rgba(229,34,125,.95);
 }
 .chip.on .note{color:rgba(255,255,255,.92)}
-.chip.time{display:block;text-align:center;padding:9px 8px}
-.chip.time .top{display:block;font-size:16px;font-weight:800}
-.chip.time .note{font-size:14.5px;margin-top:1px}
-.chip.q{display:flex;justify-content:center;padding:8px 15px;border-radius:999px;
-  font-weight:800;font-size:14.5px;animation:none;opacity:1;transform:none}
+.chip.day{flex-direction:column;gap:0;padding:9px 2px 8px;text-align:center}
+.chip.day .dow{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.chip.day .dd{font-size:21px;font-weight:800;line-height:1.15}
+.chip.day .mon{font-size:12px;font-weight:700;opacity:.55}
+.chip.day.wknd .dow{color:var(--magenta);opacity:1}
+.chip.day .note{font-size:12.5px;color:var(--magenta);line-height:1;margin-top:1px}
+.chip.day.on .note{color:rgba(255,255,255,.92)}   /* readable on the pink fill, like every other note */
+/* scale is set from JS by carousel position (centre = full size, edges shrink);
+   the independent `scale` property stacks with the pop-in/hover transform */
+.chip.day{transition:transform .3s var(--spring), scale .18s var(--ease), background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease)}
+.chip.day.on .dow,.chip.day.on .mon{color:#fff;opacity:.92}
+/* filter, not opacity — the pop-in animation holds opacity at 1 */
+.chip:disabled{filter:grayscale(.7) opacity(.4);pointer-events:none}
 
 input[type=date],input[type=tel],textarea{
   font:inherit;width:100%;color:var(--plum);
@@ -206,18 +312,12 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
 
 .block{margin-top:26px}
 .foot{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:30px;flex-wrap:wrap}
+#s3 .foot{flex-wrap:nowrap}
+#whenHint{flex:1;min-width:0;line-height:1.15;overflow-wrap:anywhere}
+#s3 .foot .btn{flex:none}
 .hint{font-family:'Caveat',cursive;font-size:19px;color:#B4306E;opacity:.9}
 
-/* ---------- progress ---------- */
-#prog{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:rgba(255,255,255,.35)}
-#prog i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;
-  background:linear-gradient(90deg,#FF8FBB,#E5227D);transition:width .8s var(--ease)}
-
 /* ---------- receipt ---------- */
-.receipt{background:rgba(255,255,255,.6);border:1px dashed rgba(229,34,125,.35);border-radius:22px;padding:22px 24px;text-align:left;margin-top:22px}
-.receipt dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:baseline}
-.receipt dt{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gum);white-space:nowrap}
-.receipt dd{font-weight:700;font-size:16px;line-height:1.45}
 .setup{margin-top:18px;font-size:13px;background:#FFF4D6;border:1px solid #F0CE7A;color:#6B4B00;border-radius:14px;padding:11px 14px;text-align:left;display:none}
 .setup code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px;font-size:12px}
 
@@ -225,40 +325,59 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   .card{border-radius:26px}
   .row{gap:12px}
   #noSlot{width:100px;height:50px}
-  .times{max-height:230px}
+  .days{gap:8px;padding-bottom:10px}
+  .days .chip.day{flex-basis:calc((100% - 16px) / 3.35);min-height:104px;border-radius:18px}
+  .chip.day{padding:7px 0}
+  .chip.day .dow{font-size:9.5px;letter-spacing:.02em}
+  #bgvid video{object-position:50% 26%}   /* portrait phones: keep faces in frame */
+  .days-range{height:123px}
+  #s3 .foot{min-height:58px;gap:8px}
+  #s3 .foot .btn{padding-inline:1.35em}
+  .days-range .range-end{font-size:11px;top:12px}
+  .carpet{width:min(108px,36%)}
+  .lane-moon{width:40px}
+  .lane-cloud{width:16%;top:16px}
+  .cloud-a{left:31%}
+  .cloud-b{left:69%;top:11px}
+  .chip.day .dd{font-size:18px}
+  .chip.day .mon{font-size:10.5px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.12s !important}
+  .intro *{transition:none !important}
   .chip{opacity:1;transform:none}
+  .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
+<link rel="stylesheet" href="journey.css?v=5">
 </head>
 <body>
 
+<div id="bgvid" aria-hidden="true"><video id="bgVideo" muted loop playsinline preload="none" poster="assets/dancin-poster.jpg" disablepictureinpicture></video></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="scrim" aria-hidden="true"></div>
-<div id="prog" aria-hidden="true"><i></i></div>
+<div class="edge" aria-hidden="true"></div>
+<div class="edge bottom" aria-hidden="true"></div>
 
 <main id="stage">
 
-  <!-- ============ 1 · THE ASK ============ -->
-  <section class="screen active" id="s1">
+  <div class="intro">
     <div class="card">
-      <h1>Will you go out <span class="soft">with me?</span></h1>
-      <div class="row">
-        <button class="btn" id="yes">Yes 💗</button>
-        <span id="noSlot" aria-hidden="true"></span>
-      </div>
+      <section class="screen active" id="s1">
+        <h1>Will you go out <span class="soft">with me?</span></h1>
+        <div class="row">
+          <button class="btn" id="yes">Yes 💗</button>
+          <span id="noSlot" aria-hidden="true"></span>
+        </div>
+      </section>
+      <section class="screen" id="s2">
+        <p class="eyebrow" id="reactPre" hidden></p>
+        <h1 id="reactTitle"></h1>
+        <p class="hand" id="reactNote"></p>
+        <div class="row"><button class="btn" id="planIt"></button></div>
+      </section>
     </div>
-  </section>
-
-  <!-- ============ 2 · THE REACTION ============ -->
-  <section class="screen" id="s2">
-    <div class="card">
-      <h1>You said <span class="soft">yes.</span></h1>
-      <div class="row"><button class="btn" id="okok">Okay Okay..</button></div>
-    </div>
-  </section>
+  </div>
 
   <!-- ============ 3 · THE WHEN ============ -->
   <section class="screen" id="s3">
@@ -266,20 +385,71 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
       <h1>When are <span class="soft">you free?</span></h1>
 
       <div class="block">
-        <p class="sect-label">Day</p>
-        <input type="date" id="date" aria-label="Date">
-        <div class="quick" style="margin-top:11px" id="quick"></div>
-      </div>
-
-      <div class="block">
-        <p class="sect-label">Time</p>
-        <div class="grid qtimes" id="qtimes" role="group" aria-label="Time"></div>
-        <button type="button" class="linky" id="moreTimes" aria-expanded="false">or pick an exact time</button>
-        <div class="grid times" id="times" role="group" aria-label="All times" hidden></div>
+        <div class="days-range" aria-hidden="true">
+          <span class="range-end">22 Dec</span>
+          <span class="days-lane" id="daysLane">
+            <svg class="lane-moon" viewBox="0 0 54 48">
+              <defs>
+                <linearGradient id="moonlight" x2=".3" y2="1">
+                  <stop stop-color="#fff6b4"/><stop offset="1" stop-color="#ffb539"/>
+                </linearGradient>
+                <linearGradient id="mist" x2="0" y2="1">
+                  <stop stop-color="#fff"/><stop offset="1" stop-color="#f3e3f6"/>
+                </linearGradient>
+                <path id="cloud" d="M12 34C-3 34 0 14 16 17C19 -3 46 -4 52 13C62 8 70 13 72 21C86 20 85 34 74 34Z"/>
+                <path id="twinkle" d="M0 -6Q1 -1 5 0Q1 1 0 6Q-1 1 -5 0Q-1 -1 0 -6"/>
+              </defs>
+              <path d="M26 4A20 20 0 1 0 46 29A17 17 0 0 1 26 4Z" fill="url(#moonlight)" stroke="#e89336" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M11 22Q12 13 19 10" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <use href="#twinkle" x="36" y="13" fill="#ed8e34"/>
+              <use href="#twinkle" transform="translate(47 6) scale(.55)" fill="#df4083"/>
+              <circle cx="43" cy="21" r="1.7" fill="#ffb739"/>
+            </svg>
+            <svg class="lane-cloud cloud-a" viewBox="0 0 84 38"><use href="#cloud" fill="url(#mist)" stroke="white"/></svg>
+            <svg class="lane-cloud cloud-b" viewBox="0 0 84 38"><use href="#cloud" fill="url(#mist)" stroke="white" transform="translate(84 0) scale(-1 1)"/></svg>
+            <span class="carpet" id="magicCarpet">
+              <svg id="carpetRug" xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 256 128" preserveAspectRatio="none">
+                <defs>
+                  <g id="tassel" stroke="#271435" stroke-width="3.5" stroke-linejoin="round" fill="#ffae14">
+                    <path d="M27 16Q15 20 3 7Q9 6 12 7L10 3Q24 2 27 16Z"/>
+                    <path d="M13 8L21 12" stroke="#ffed81" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="28" cy="17" rx="5" ry="6" transform="rotate(-42 28 17)"/>
+                  </g>
+                  <g id="weave" stroke-linejoin="round">
+                    <path d="M50 42Q65 39 65 53Q55 52 50 61M50 86Q65 89 65 75Q55 76 50 67" fill="#ffb117"/>
+                    <path d="M51 63Q68 59 69 48L72 58L84 64L72 70L69 80Q68 69 51 65Z" fill="#ed2326" stroke="#371742" stroke-width="2"/>
+                    <path d="M108 65C101 49 86 39 80 52C77 59 89 60 87 53M108 65C101 81 86 89 80 76C77 69 89 68 87 75" fill="none" stroke="#a3d8ff" stroke-width="5" stroke-linecap="round"/>
+                  </g>
+                </defs>
+                <g id="rugPattern">
+                <use href="#tassel"/>
+                <use href="#tassel" transform="translate(256 0) scale(-1 1)"/>
+                <use href="#tassel" transform="translate(0 128) scale(1 -1)"/>
+                <use href="#tassel" transform="translate(256 128) scale(-1 -1)"/>
+                <g stroke="#25132f" stroke-linejoin="round">
+                  <path d="M30 17Q128 9 226 17Q220 65 226 111Q128 119 30 111Q36 65 30 17Z" fill="#ffb322" stroke-width="5"/>
+                  <path d="M36 23Q128 15 220 23Q215 64 220 105Q128 113 36 105Q41 64 36 23Z" fill="#850ca6" stroke-width="2.5"/>
+                  <path d="M48 36Q128 30 208 36Q205 64 208 92Q128 98 48 92Q51 64 48 36Z" fill="#1087da" stroke-width="9"/>
+                  <path d="M48 36Q128 30 208 36Q205 64 208 92Q128 98 48 92Q51 64 48 36Z" fill="none" stroke="#ffc336" stroke-width="5"/>
+                </g>
+                <use href="#weave"/>
+                <use href="#weave" transform="translate(256 0) scale(-1 1)"/>
+                <g transform="translate(128 64)" stroke="#311739" stroke-linejoin="round">
+                  <path d="M0 -27L9 -15L22 -19L19 -7L34 0L19 7L22 19L9 15L0 27L-9 15L-22 19L-19 7L-34 0L-19 -7L-22 -19L-9 -15Z" fill="#ffba22" stroke-width="3.5"/>
+                  <path d="M0 -17L19 0L0 17L-19 0Z" fill="#672297" stroke-width="2.5"/>
+                  <path d="M0 -10L10 0L0 10L-10 0Z" fill="#93ebff" stroke="none"/>
+                </g>
+                </g>
+              </svg>
+            </span>
+          </span>
+          <span class="range-end">5 Jan</span>
+        </div>
+        <div class="days" id="days" role="group" tabindex="0" aria-label="Day — swipe or scroll through 22 December to 5 January"></div>
       </div>
 
       <div class="foot">
-        <span class="hint" id="whenHint">pick a day and a time</span>
+        <span class="hint" id="whenHint" aria-live="polite">pick one or more days</span>
         <button class="btn" id="toActs" disabled>Next →</button>
       </div>
     </div>
@@ -287,17 +457,30 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
 
   <!-- ============ 4 · THE WHAT ============ -->
   <section class="screen" id="s4">
-    <div class="card wide">
-      <h1>What are <span class="soft">we eating?</span></h1>
-
-      <div class="block">
-        <div class="grid picks" id="foods" role="group" aria-label="Food"></div>
+    <div class="journey">
+      <h1>Where should our carpet take us?</h1>
+      <div id="sky" tabindex="0" role="region" aria-label="Destination islands" aria-roledescription="carousel">
+        <div id="world" aria-hidden="true"></div>
+        <div id="airship" aria-hidden="true"><svg viewBox="0 0 256 128"><use href="#rugPattern"/></svg></div>
+        <!-- Lucide chevron-left, ISC -->
+        <button id="prevIsland" aria-label="Previous island" title="Previous island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button id="nextIsland" aria-label="Next island" title="Next island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-
-      <div class="foot">
-        <button class="btn ghost" id="backWhen">← Back</button>
-        <button class="btn" id="toPhone">Next →</button>
+      <div class="choices">
+        <h2 id="islandTitle" aria-live="polite"></h2>
+        <div id="stops" role="group" aria-label="Destinations"></div>
+        <div id="plans" role="group" aria-labelledby="islandTitle"></div>
+        <div class="alternatives">
+          <button id="surprise" aria-pressed="false">Surprise me</button>
+          <button id="ownIdea" aria-expanded="false" aria-controls="idea">I have something in mind</button>
+        </div>
+        <textarea id="idea" hidden maxlength="200" rows="2" placeholder="My perfect date would be..." aria-label="Your date idea"></textarea>
+        <div id="itinerary" role="group" aria-label="Our itinerary" aria-live="polite" hidden></div>
       </div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="backWhen">&larr; Back</button>
+      <button class="btn" id="toPhone" disabled>Next &rarr;</button>
     </div>
   </section>
 
@@ -305,8 +488,8 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   <section class="screen" id="s5">
     <div class="card">
       <h1>I don't have <span class="soft">your number.</span></h1>
-      <input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="18"
-             placeholder="10-digit number" aria-label="Your phone number"
+      <input type="tel" id="phone" inputmode="tel" autocomplete="tel" required
+             placeholder="10-digit mobile number" aria-label="Your Indian mobile number"
              aria-describedby="phoneErr">
       <p class="err" id="phoneErr" role="alert" hidden></p>
       <div class="foot" style="justify-content:center">
@@ -318,21 +501,34 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
 
   <!-- ============ 6 · IT'S OFFICIAL ============ -->
   <section class="screen" id="s6">
-    <div class="card">
-      <h1>It's <span class="soft">official.</span></h1>
-      <div class="receipt">
-        <dl id="receipt"></dl>
-      </div>
-      <p class="hand" style="margin-top:18px">I've already been told. 💗</p>
+    <div class="ticket-wrap">
+      <h1 id="passTitle">Our date</h1>
+      <article id="boardingPass" aria-label="Your boarding pass">
+        <header><span>Magic Carpet Airways</span><svg viewBox="0 0 256 128" aria-hidden="true"><use href="#rugPattern"/></svg></header>
+        <div class="ticket-main">
+          <h2>Boarding pass for two</h2>
+          <p class="hand" id="passengers"></p>
+          <dl id="receipt"></dl>
+        </div>
+        <footer><span>Seats <strong>01A + 01B</strong></span><span>Gate <strong>Forever</strong></span><i aria-hidden="true"></i></footer>
+      </article>
+      <p id="delivery" role="status"></p>
+      <button id="retryDelivery" class="btn" hidden>Try again</button>
       <div class="setup" id="setup"></div>
     </div>
   </section>
-
 </main>
+
+<button id="bgSound" class="bg-sound" type="button" hidden aria-pressed="false" aria-label="Turn sound on">
+  <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+  <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+  <span id="bgSoundLabel">Sound off</span>
+</button>
 
 <button id="no" tabindex="-1" aria-hidden="true">No</button>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="islands.js?v=3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    ⚙️  SETUP — paste your Web3Forms access key here.
@@ -485,9 +681,9 @@ const Hearts = (() => {
 Hearts.start();
 
 /* ───────────────────────── SCREENS ───────────────────────── */
-const SCREENS = ['s1','s2','s3','s4','s5','s6'];
 const MOOD    = { s1:17, s2:10.5, s3:20, s4:20, s5:15, s6:13 };
 let current = 's1';
+const state = { answer:'', dates:new Set(), plans:new Set(), phone:'' };
 
 function go(id){
   if (id === current) return;
@@ -495,15 +691,24 @@ function go(id){
   from.classList.add('leaving'); from.classList.remove('active');
   setTimeout(() => from.classList.remove('leaving'), 700);
   to.classList.add('active');
-  to.scrollTop = 0;
+  (id === 's4' ? $('.journey', to) : to).scrollTop = 0;
   current = id;
+  if (id === 's3' || id === 's4') carpet.start();
+  if (id === 's4'){
+    $('#toPhone').before(soundBtn);
+    exploreIslands();
+  } else if (from.id === 's4'){
+    cancelSwipe();
+    $('#stage').after(soundBtn);
+  }
   Hearts.depth(MOOD[id]);
   document.body.classList.toggle('calm', ['s3','s4','s5'].includes(id));
-  $('#prog i').style.width = ((SCREENS.indexOf(id)+1)/SCREENS.length*100) + '%';
+  // Recreate both strips so Safari samples the new colors after navigation.
+  $$('.edge').forEach(edge => edge.replaceWith(edge.cloneNode()));
+  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).backgroundColor;
   $('#no').classList.toggle('live', id === 's1');
   const h = $('h1', to); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
 }
-$('#prog i').style.width = '20%';
 
 /* ───────────────────── 1 · THE COWARDLY NO ───────────────────── */
 const noBtn = $('#no'), slot = $('#noSlot'), yesBtn = $('#yes');
@@ -575,7 +780,7 @@ function flee(){
 noBtn.addEventListener('mouseenter', flee);
 noBtn.addEventListener('click', e => {
   if (!GAVE_UP()) { e.preventDefault(); flee(); }
-  else accept();                                   // "fine, yes 🙄"
+  else accept('fine');
 });
 /* on touch there is no hover, so dodge on the press itself — before the tap lands */
 noBtn.addEventListener('touchstart', e => {
@@ -591,13 +796,13 @@ noBtn.addEventListener('touchstart', e => {
    Deliberately NOT armed until she has actually reached the button once:
    fleeing unprompted just reads as a glitch, and the gag only lands if she
    gets to touch it the first time. First contact must be a real hover or tap. */
-let pending = false;
+let dodgePending = false;
 addEventListener('pointermove', e => {
   cursor.x = e.clientX; cursor.y = e.clientY;
-  if (current !== 's1' || pending || GAVE_UP() || dodges === 0) return;
-  pending = true;
+  if (current !== 's1' || dodgePending || GAVE_UP() || dodges === 0) return;
+  dodgePending = true;
   requestAnimationFrame(() => {
-    pending = false;
+    dodgePending = false;
     const r = noBtn.getBoundingClientRect();
     const dx = Math.max(r.left - cursor.x, 0, cursor.x - r.right);
     const dy = Math.max(r.top - cursor.y, 0, cursor.y - r.bottom);
@@ -605,92 +810,329 @@ addEventListener('pointermove', e => {
   });
 }, { passive:true });
 
-function accept(){
+/* "fine 🙄" is not a yes — the reaction answers the button she actually tapped */
+const REACTIONS = {
+  yes:  { pre:   '',
+          title: 'You said <span class="soft">yes.</span>',
+          note:  'Hehe, finally. 💗',
+          cta:   "Let's plan it 💗" },
+  fine: { pre:   'the “no” button gave up before you did',
+          title: '“Fine” still <span class="soft">counts.</span>',
+          note:  "no take-backs. I'll make it worth it, promise 💗",
+          cta:   "Fine, let's plan it 🙄" }
+};
+
+/* The song, as our own file living behind everything once she answers.
+   Loaded only then, so the ask stays fast and unspoiled, and started muted:
+   browsers only allow silent autoplay — tapping "Sound on" (a real gesture)
+   is what turns it up, iPhones included. Poster paints instantly meanwhile. */
+const bgVideo = $('#bgVideo'), soundBtn = $('#bgSound');
+let videoStarted = false;
+function syncSound(){
+  const on = !bgVideo.muted;
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.setAttribute('aria-label', on ? 'Mute video' : 'Turn sound on');
+  $('#bgSoundLabel').textContent = on ? 'Sound on' : 'Sound off';
+}
+function startBgVideo(){
+  if (videoStarted) return;
+  videoStarted = true;
+  bgVideo.src = 'assets/dancin-bg.mp4';
+  bgVideo.load();
+  document.body.classList.add('has-bgvid');
+  soundBtn.hidden = false;
+  requestAnimationFrame(() => soundBtn.classList.add('show'));
+  if (!REDUCED){
+    bgVideo.play().catch(() => {});          // muted autoplay; rejection just leaves the poster
+    soundBtn.classList.add('pulse');         // one gentle invite to turn the sound on
+    setTimeout(() => soundBtn.classList.remove('pulse'), 3400);
+  }
+}
+soundBtn.addEventListener('click', () => {
+  soundBtn.classList.remove('pulse');
+  if (bgVideo.muted){ bgVideo.muted = false; bgVideo.volume = 1; bgVideo.play().catch(() => {}); }
+  else bgVideo.muted = true;
+  syncSound();
+});
+bgVideo.addEventListener('volumechange', syncSound);   // stay in sync even if the browser forces mute
+document.addEventListener('visibilitychange', () => {
+  if (!videoStarted) return;
+  if (document.hidden) bgVideo.pause();
+  else if (!REDUCED || !bgVideo.muted) bgVideo.play().catch(() => {});
+});
+
+function renderReaction(answer){
+  const r = REACTIONS[answer];
+  $('#reactPre').textContent = r.pre;
+  $('#reactPre').toggleAttribute('hidden', !r.pre);
+  $('#reactTitle').innerHTML = r.title;
+  $('#reactNote').textContent = r.note;
+  $('#planIt').textContent = r.cta;
+}
+renderReaction('yes');
+
+function accept(answer){
+  startBgVideo();
+  state.answer = answer;
+  if (answer !== 'yes') renderReaction(answer);
   Hearts.burst(30);
   yesBtn.style.transform = 'scale(.9)';
   setTimeout(() => go('s2'), 220);
 }
-yesBtn.addEventListener('click', accept);
-$('#okok').addEventListener('click', () => { Hearts.burst(9); go('s3'); });
+yesBtn.addEventListener('click', () => accept('yes'));
+$('#planIt').addEventListener('click', () => { Hearts.burst(9); go('s3'); });
 
 /* ───────────────────── 3 · WHEN ───────────────────── */
-const state = { date:'', time:'', foods:[], phone:'' };
-const dateEl = $('#date');
 const today = new Date(); today.setHours(0,0,0,0);
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-dateEl.min = iso(today);
+const fromIso = v => { const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d); };
+const todayIso = iso(today);
+/* the only dates on offer: 22 Dec → 5 Jan, this season or the next.
+   `today` is midnight-normalised above, so the Jan 5 comparison is exact. */
+function seasonWindow(now){
+  const earlyJanuary = now.getMonth() === 0 && now.getDate() <= 5;
+  const year = now.getFullYear() - (earlyJanuary ? 1 : 0);
+  return { start:new Date(year, 11, 22), end:new Date(year + 1, 0, 5) };
+}
+const WIN = seasonWindow(today);
 
-/* sparse on purpose — a note on every hour turned the grid into a wall of text */
-const HOUR_NOTE = { 3:'why', 6:'ambitious', 11:'brunch', 17:'golden hour ✨', 20:'romantic', 23:'bold' };
-const fmtTime = (h,m) => `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;
+const prettyDate = v => fromIso(v).toLocaleDateString(undefined,
+  { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+const shortDate  = v => fromIso(v).toLocaleDateString(undefined, { weekday:'short', day:'numeric', month:'short' });
 
-const timesEl = $('#times'), qtimesEl = $('#qtimes');
+/* selected = highlighted + announced, the same way everywhere */
+const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
 
-/* one tap covers almost every real answer — the 48-slot grid is opt-in below */
-const QUICK_TIMES = [
-  ['10:00','Morning'], ['12:30','Lunch'], ['16:00','Afternoon'],
-  ['18:00','Evening'], ['20:00','Dinner'], ['22:00','Late']
-];
-
-/* a single selection model across both grids, so they can never disagree */
-function setTime(v, btn){
-  $$('.chip.time').forEach(c => { c.classList.remove('on'); c.setAttribute('aria-pressed','false'); });
-  btn.classList.add('on'); btn.setAttribute('aria-pressed','true');
-  state.time = v; checkWhen();
+/* 22 Dec → 5 Jan as cards — the only dates on offer (15 of them; any already
+   past are shown disabled so the window itself never shifts). Several can be
+   picked at once; tapping a picked day again unticks it. */
+const daysEl = $('#days');
+const DATE_NOTE = { '12-25':'🎄 christmas', '01-01':'✨ new year' };
+let di = 0;
+for (const d = new Date(WIN.start); d <= WIN.end; d.setDate(d.getDate() + 1)){
+  const v = iso(d);
+  const b = document.createElement('button');
+  b.type='button'; b.className='chip day'; b.style.setProperty('--i', di++); b.dataset.v = v;
+  if (d.getDay() === 0 || d.getDay() === 6) b.classList.add('wknd');
+  const note = DATE_NOTE[v.slice(5)];
+  b.innerHTML = `<span class="dow">${v === todayIso ? 'Today' : d.toLocaleDateString(undefined, { weekday:'short' })}</span>` +
+                `<span class="dd">${d.getDate()}</span>` +
+                `<span class="mon">${d.toLocaleDateString(undefined, { month:'short' })}</span>` +
+                (note ? `<span class="note">${note}</span>` : '');
+  b.setAttribute('aria-pressed','false');
+  b.disabled = v < todayIso;
+  b.addEventListener('click', () => toggleDate(b));
+  daysEl.appendChild(b);
 }
 
-QUICK_TIMES.forEach(([v, label], i) => {
-  const [h,m] = v.split(':').map(Number);
-  const b = document.createElement('button');
-  b.type='button'; b.className='chip time'; b.style.setProperty('--i', i); b.dataset.v = v;
-  b.innerHTML = `<span class="top">${label}</span><span class="sub">${fmtTime(h,m)}</span>`;
-  b.setAttribute('aria-pressed','false');
-  b.addEventListener('click', () => setTime(v, b));
-  qtimesEl.appendChild(b);
-});
+/* Use the same embroidery for the WebGL fabric and the fallback when 3D is unavailable. */
+function makeFabric(){
+  if (typeof THREE === 'undefined') return;
+  const art = $('#carpetRug');
+  const image = new Image();
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, .5, -.5, .1, 10);
+  camera.position.z = 3;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true });
+  } catch { return; }
+  renderer.setSize(384, 192, false);
+  const cloth = new THREE.PlaneGeometry(1.86, .94, 56, 12);
+  const points = cloth.attributes.position;
+  points.setUsage(THREE.DynamicDrawUsage);
+  const texture = new THREE.Texture(image);
+  const rug = new THREE.Mesh(cloth, new THREE.MeshBasicMaterial({ map:texture }));
+  scene.add(rug);
+  image.onload = () => {
+    texture.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.domElement.hidden = false;
+  };
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(art));
 
-let ti = 0;
-for (let h=0; h<24; h++) for (const m of [0,30]) {
-  const b = document.createElement('button');
-  b.type='button'; b.className='chip time'; b.style.setProperty('--i', ti++);
-  b.dataset.v = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
-  b.innerHTML = `<span class="top">${fmtTime(h,m)}</span>` +
-                (m===0 && HOUR_NOTE[h] ? `<span class="note">${HOUR_NOTE[h]}</span>` : '');
-  b.setAttribute('aria-pressed','false');
-  b.addEventListener('click', () => setTime(b.dataset.v, b));
-  timesEl.appendChild(b);
+  const draw = phase => {
+    // A travelling crest crosses the weave. The free ends flex more than the centre.
+    const uv = cloth.attributes.uv;
+    for (let i = 0; i < points.count; i++){
+      const u = uv.getX(i) - .5, v = uv.getY(i) - .5;
+      const wave = u * 7.5 + v * .5 + phase;
+      points.setX(i, u * (1.86 - .17 * v));
+      points.setZ(i, Math.sin(wave) * (.041 + .11 * u * u) + .13 * u * u);
+    }
+    points.needsUpdate = true;
+    rug.rotation.x = -.77;
+    if (image.naturalWidth) renderer.render(scene, camera);
+  };
+  renderer.domElement.hidden = true;
+  return { canvas:renderer.domElement, draw };
 }
 
-$('#moreTimes').addEventListener('click', e => {
-  const open = timesEl.hasAttribute('hidden');
-  timesEl.toggleAttribute('hidden', !open);
-  e.target.setAttribute('aria-expanded', open);
-  e.target.textContent = open ? 'never mind, keep it simple' : 'or pick an exact time';
-  if (open) requestAnimationFrame(() => {          // land on the evening, where hope lives
-    const evening = timesEl.querySelector('[data-v="18:00"]');
-    if (evening) timesEl.scrollTop = Math.max(0, evening.offsetTop - timesEl.offsetTop - 6);
-  });
-});
+const carpet = (() => {
+  const el = $('#magicCarpet');
+  let fabric, frame, last, phase = 0, direction = 1;
+  let x = 0, flight, anchor, previous = 0;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const progress = () => clamp(daysEl.scrollLeft / Math.max(1, daysEl.scrollWidth - daysEl.clientWidth));
+  const centre = chip => (chip.offsetLeft - daysEl.offsetLeft + chip.offsetWidth / 2 - daysEl.scrollLeft) / daysEl.clientWidth;
+  const edge = () => (daysEl.firstElementChild.offsetWidth / 2 + 2) / daysEl.clientWidth;
 
-const quickEl = $('#quick');
-[['Today',0],['Tomorrow',1],['This weekend',null]].forEach(([label, off]) => {
-  const b = document.createElement('button');
-  b.type='button'; b.className='chip q'; b.textContent = label;
-  b.addEventListener('click', () => {
-    const d = new Date(today);
-    if (off === null) { const add = (6 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + add); }
-    else d.setDate(d.getDate() + off);
-    dateEl.value = iso(d); state.date = dateEl.value; checkWhen();
-  });
-  quickEl.appendChild(b);
+  function position(){
+    el.style.transform = `translateX(calc(${x * daysEl.clientWidth}px - 50%))`;
+    el.classList.toggle('landed', !flight);
+    el.classList.toggle('reverse', direction < 0);
+  }
+
+  function animate(now){
+    frame = 0;
+    if (current !== 's3' && current !== 's4') return;
+    const dt = Math.max(0, Math.min((now - last) / 1000, .05));
+    last = now;
+    if (current === 's3' && flight){
+      const t = clamp((now - flight.start) / flight.duration);
+      const ease = .5 - .5 * Math.cos(t * Math.PI);
+      x = flight.x + (flight.to - flight.x) * ease;
+      if (t === 1){
+        x = flight.to;
+        flight = null;
+      }
+      position();
+    }
+    if (!REDUCED) phase += dt * (current === 's4' ? 2.2 : direction * (flight ? 3.7 : 2.2));
+    fabric?.draw(phase);
+    if (!REDUCED) frame = requestAnimationFrame(animate);
+  }
+
+  function start(){
+    if (last === undefined) fabric = makeFabric();
+    // Share the fabric, but keep the date carousel's position on its own wrapper.
+    if (fabric) (current === 's4' ? $('#airship') : el).append(fabric.canvas);
+    last = performance.now();
+    if (!frame) animate(last);
+  }
+
+  function land(chip){
+    const to = centre(chip);
+    previous = progress();
+    anchor = { progress:previous, x:to, chip };
+    if (flight && flight.to === to) return;
+    direction = Math.sign(to - x) || direction;
+    if (REDUCED || Math.abs(to - x) < .001){
+      x = to;
+      flight = null;
+      position();
+      return;
+    }
+    const distance = Math.abs(to - x);
+    flight = { start:performance.now(), x, to, duration:240 + 280 * distance };
+    position();
+  }
+
+  function scroll(reset = false){
+    const p = progress(), left = edge(), right = 1 - left;
+    if (!reset && p === previous) return;
+    previous = p;
+    // WebKit can finish snapping a scaled tile a few pixels after the tap.
+    if (!reset && flight && Math.abs(centre(anchor.chip) - anchor.x) < .02){
+      anchor.progress = p;
+      flight.to = anchor.x = centre(anchor.chip);
+      return;
+    }
+    let to = left + (right - left) * p;
+    if (anchor && state.dates.size > 1){
+      // Keep the earliest selected date marked while browsing other dates.
+      to = Math.max(left, Math.min(right, centre(anchor.chip)));
+    } else if (p === 0 || p === 1){
+      anchor = null;
+    } else if (anchor){
+      const a = anchor.progress;
+      to = p < a ? left + (anchor.x - left) * p / a
+                 : anchor.x + (right - anchor.x) * (p - a) / (1 - a);
+    }
+    direction = Math.sign(to - x) || direction;
+    x = to;
+    flight = null;
+    position();
+  }
+
+  function resize(){
+    if (anchor && state.dates.size > 1){
+      scroll(true);
+      return;
+    }
+    if (anchor && Math.abs(progress() - anchor.progress) < .001){
+      const to = centre(anchor.chip);
+      if (to >= 0 && to <= 1){
+        anchor.x = x = to;
+        flight = null;
+        position();
+        return;
+      }
+    }
+    anchor = null;
+    scroll(true);
+  }
+  return { start, land, scroll, resize };
+})();
+
+function syncDaysCarousel(){
+  /* coverflow depth: the day nearest the centre sits full-size, days toward
+     either edge shrink away — the row reads as a carousel at a glance */
+  const box = daysEl.getBoundingClientRect(), centreX = box.left + box.width / 2;
+  for (const c of daysEl.children){
+    const r = c.getBoundingClientRect();
+    const t = Math.min(1, Math.abs(r.left + r.width / 2 - centreX) / (box.width / 2));
+    c.style.scale = (1 - 0.22 * t * t).toFixed(3);
+  }
+}
+daysEl.addEventListener('scroll', () => { carpet.scroll(); syncDaysCarousel(); }, { passive:true });
+new ResizeObserver(() => { carpet.resize(); syncDaysCarousel(); }).observe(daysEl);
+
+let dayDrag = null, suppressDayClick = false;
+daysEl.addEventListener('pointerdown', e => {
+  suppressDayClick = false;
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;   // touch/pen swipe stays native
+  dayDrag = { x: e.clientX, left: daysEl.scrollLeft, moved: false };
 });
-dateEl.addEventListener('change', () => { state.date = dateEl.value; checkWhen(); });
+daysEl.addEventListener('pointermove', e => {
+  if (!dayDrag) return;
+  const dx = e.clientX - dayDrag.x;
+  if (Math.abs(dx) > 5 && !dayDrag.moved){ dayDrag.moved = true; daysEl.classList.add('dragging'); }
+  if (dayDrag.moved) daysEl.scrollLeft = dayDrag.left - dx;
+});
+const endDayDrag = () => {
+  if (dayDrag && dayDrag.moved) suppressDayClick = true;
+  dayDrag = null;
+  daysEl.classList.remove('dragging');
+};
+addEventListener('pointerup', endDayDrag);
+addEventListener('pointercancel', endDayDrag);
+daysEl.addEventListener('click', e => {
+  if (!suppressDayClick) return;
+  suppressDayClick = false;
+  e.preventDefault(); e.stopPropagation();
+}, true);
+
+function toggleDate(chip){
+  const v = chip.dataset.v;
+  if (state.dates.has(v)) state.dates.delete(v); else state.dates.add(v);
+  $$('.chip.day').forEach(c => press(c, state.dates.has(c.dataset.v)));
+  // The carousel is in calendar order, regardless of tap order.
+  const target = daysEl.querySelector('.day.on') || chip;
+  const box = daysEl.getBoundingClientRect(), rect = target.getBoundingClientRect();
+  if (rect.left < box.left || rect.right > box.right){
+    target.scrollIntoView({ block:'nearest', inline:'center', behavior:'instant' });
+  }
+  carpet.land(target);
+  checkWhen();
+}
 
 function checkWhen(){
-  const ok = !!(state.date && state.time);
-  $('#toActs').disabled = !ok;
-  $('#whenHint').textContent = ok ? 'perfect. that is now in my calendar.'
-    : !state.date ? 'pick a day' : 'now pick a time';
+  const days = [...state.dates].sort();         // ISO strings sort chronologically
+  $('#toActs').disabled = !days.length;
+  const dayText = days.length === 1 ? shortDate(days[0])
+    : `${days.length} days · ${days.slice(0, 2).map(shortDate).join(', ')}${days.length > 2 ? '…' : ''}`;
+  $('#whenHint').textContent = days.length ? dayText : 'pick one or more days';
 }
 $('#toActs').addEventListener('click', () => go('s4'));
 $('#backWhen').addEventListener('click', () => go('s3'));
@@ -700,109 +1142,221 @@ $('#backWhat').addEventListener('click', () => go('s4'));
 /* ───────────────────── 5 · THE NUMBER ───────────────────── */
 const phoneEl = $('#phone'), phoneErr = $('#phoneErr');
 
-/* Indian mobile numbers: exactly 10 digits, starting 6/7/8/9.
-   Accepts however she types it — +91, 0091, 91, a leading 0, spaces,
-   dashes, brackets — and reduces it to the 10-digit core. */
-function indianCore(raw){
-  const all = raw.replace(/\D/g, '');
-  let d = all.replace(/^0+/, '');                      // drop trunk / IDD zeros
-  if (!d) d = all;                                     // all zeros: keep them, so it fails as junk
-  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-  return d;
-}
-
-/* Returns an error string, or '' when the number is good. */
-function phoneProblem(raw){
+function parseMobile(raw){
   const s = raw.trim();
-  if (!s) return 'enter your number';
-  if (!/^\+?[\d\s().-]+$/.test(s)) return 'numbers only (a leading + is fine)';
-  const d = indianCore(s);
-  if (d.length < 10) return `10 digits — that's ${d.length}`;
-  if (d.length > 10) return `10 digits — that's ${d.length}`;
-  if (!/^[6-9]/.test(d)) return 'Indian numbers start with 6, 7, 8 or 9';
-  if (new Set(d).size === 1) return 'nice try';
-  return '';
-}
+  if (!s) return { error:'Enter your mobile number' };
+  const compact = s.replace(/[\s.\-\u2010\u2011]/g, '').replace(/\((\+?\d+)\)/g, '$1');
+  if (!/^\+?\d+$/.test(compact)) return { error:'Use digits with an optional +91' };
 
-/* +91 98765 43210 — tidy and tappable in your inbox */
-const prettyPhone = raw => {
-  const d = indianCore(raw);
-  return `+91 ${d.slice(0,5)} ${d.slice(5)}`;
-};
+  // Explicit international prefixes never count as part of the mobile number.
+  // A local 10-digit number can itself start with 91.
+  let digits = compact;
+  if (compact.startsWith('+') || compact.startsWith('00')){
+    if (!/^(?:\+|00)91/.test(compact)) return { error:'Use +91 for an Indian mobile number' };
+    digits = compact.replace(/^(?:\+|00)91/, '');
+  } else if (compact.startsWith('0')){
+    digits = compact.slice(1);
+  } else if (compact.length > 10 && compact.startsWith('91')){
+    digits = compact.slice(2);
+  }
+  if (digits.length !== 10) return { error:`Enter 10 digits (you entered ${digits.length})` };
+  if (!/^[6-9]/.test(digits)) return { error:'Start with 6, 7, 8 or 9' };
+  if (new Set(digits).size === 1) return { error:'Please check your number' };
+  return { digits };
+}
 
 function checkPhone({ reveal = false } = {}){
-  state.phone = phoneEl.value.trim();
-  const problem = phoneProblem(state.phone);
+  const { digits, error:problem } = parseMobile(phoneEl.value);
+  state.phone = digits || '';
   $('#send').disabled = !!problem;
   phoneEl.setAttribute('aria-invalid', problem ? 'true' : 'false');
   // only surface the message once she's done typing — nagging mid-entry is rude
-  const show = reveal && !!problem && state.phone !== '';
+  const show = reveal && !!problem;
   phoneErr.textContent = show ? problem : '';
   phoneErr.toggleAttribute('hidden', !show);
   phoneEl.classList.toggle('bad', show);
+  return !problem;
 }
 
 phoneEl.addEventListener('input',  () => checkPhone());
+phoneEl.addEventListener('change', () => checkPhone({ reveal:true }));
 phoneEl.addEventListener('blur',   () => checkPhone({ reveal:true }));
 phoneEl.addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  checkPhone({ reveal:true });
-  if (!$('#send').disabled) $('#send').click();
+  if (e.key !== 'Enter' || e.isComposing || e.repeat) return;
+  if (checkPhone({ reveal:true })) $('#send').click();
 });
 
 /* ───────────────────── 4 · WHAT ───────────────────── */
-/* kept short on purpose — more than a handful and it stops being a nice
-   moment and starts being a form. */
-const FOODS = [
-  ['🍕','Pizza'],   ['🍛','Biryani'], ['🍝','Pasta'],
-  ['🍦','Dessert'], ['🤷','You pick']
+const destinations = [
+  ['City lights', 'Long drive', 'Rooftop dinner', 'Midnight ice cream'],
+  ['Little adventures', 'Bowling', 'Arcade', 'Go-karting'],
+  ['Somewhere peaceful', 'Lakeside walk', 'Picnic', 'Watch the sunset'],
+  ['Food heaven', 'Caf\u00e9 hopping', 'Street food', 'Your favorite food place'],
+  ['Just us', 'Movie night', 'Stargazing', 'Talk till sunrise'],
+  ['Something different', 'Pottery', 'Painting', 'Cook together']
 ];
-function chips(host, items, bucket){
-  items.forEach(([em, name], i) => {
+const sky = $('#sky'), idea = $('#idea'), surprise = $('#surprise');
+let island = 0, world, secret = false, swipe, resumeIdea = false;
+const stopButtons = destinations.map(([name], index) => {
+  const button = document.createElement('button');
+  button.setAttribute('aria-label', name);
+  button.title = name;
+  button.onclick = () => visit(index);
+  $('#stops').append(button);
+  return button;
+});
+
+function exploreIslands(){
+  if (world === undefined){
+    world = createIslands($('#world'), REDUCED);
+    if (!world) sky.classList.add('flat');
+  }
+  world?.start();
+}
+
+function visit(index){
+  cancelSwipe();
+  const count = destinations.length;
+  const target = (index + count) % count;
+  const distance = (target - island + count) % count;
+  const direction = distance > count / 2 ? -1 : 1;
+  island = target;
+  world?.move(island, direction);
+  const [title, ...activities] = destinations[island];
+  $('#islandTitle').textContent = title;
+  $('#plans').replaceChildren(...activities.map(activity => {
     const b = document.createElement('button');
-    b.type='button'; b.className='chip'; b.style.setProperty('--i', i);
-    b.innerHTML = `<span class="em">${em}</span><span class="nm">${name}</span>`;
-    b.setAttribute('aria-pressed','false');
-    b.addEventListener('click', () => {
-      const on = b.classList.toggle('on');
-      b.setAttribute('aria-pressed', on);
-      const tag = `${em} ${name}`;
-      if (on) state[bucket].push(tag);
-      else state[bucket] = state[bucket].filter(v => v !== tag);
-      if (on) Hearts.burst(2.2);
-    });
-    host.appendChild(b);
+    b.textContent = activity;
+    b.setAttribute('aria-label', activity);
+    b.onclick = () => {
+      if (secret) { secret = false; state.plans.clear(); resumeIdea = false; }
+      if (state.plans.has(activity)) state.plans.delete(activity);
+      else state.plans.add(activity);
+      showPlans();
+    };
+    return b;
+  }));
+  showPlans();
+}
+
+function planItems(){
+  if (secret) return ['Surprise me'];
+  const items = [...state.plans];
+  if (!idea.hidden && idea.value.trim()) items.push(idea.value.trim());
+  return items;
+}
+
+function showPlans(){
+  press(surprise, secret);
+  $$('#plans button').forEach(b => press(b, !secret && state.plans.has(b.textContent)));
+  stopButtons.forEach((b,i) => {
+    b.setAttribute('aria-current', i === island);
+    b.classList.toggle('visited', !secret && destinations[i].slice(1).some(a => state.plans.has(a)));
+  });
+  $('#ownIdea').setAttribute('aria-expanded', !idea.hidden);
+  const items = planItems();
+  $('#toPhone').disabled = !items.length || (!idea.hidden && !idea.value.trim());
+  const route = $('#itinerary');
+  route.hidden = !items.length;
+  while (route.childElementCount > items.length) route.lastChild.remove();
+  items.forEach((item, i) => {
+    const isIdea = !secret && i === state.plans.size;
+    const stop = route.children[i] || document.createElement('button');
+    if (stop.textContent !== item){
+      stop.textContent = item;
+      stop.setAttribute('aria-label', 'Remove ' + item);
+    }
+    stop.onclick = () => {
+      if (secret) { secret = false; idea.hidden = !resumeIdea; }
+      else if (isIdea) { idea.value = ''; idea.hidden = true; }
+      else state.plans.delete(item);
+      showPlans();
+    };
+    if (!stop.parentNode) route.append(stop);
   });
 }
-chips($('#foods'), FOODS, 'foods');
+surprise.onclick = () => {
+  if (!secret) resumeIdea = !idea.hidden;
+  secret = !secret;
+  idea.hidden = secret || !resumeIdea;
+  showPlans();
+};
+$('#ownIdea').onclick = () => {
+  secret = false;
+  idea.hidden = !idea.hidden;
+  showPlans();
+  if (!idea.hidden) idea.focus();
+};
+idea.oninput = showPlans;
+$('#nextIsland').onclick = () => visit(island + 1);
+$('#prevIsland').onclick = () => visit(island - 1);
+sky.onkeydown = e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+    e.preventDefault();
+    visit(island + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+};
+sky.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+  sky.setPointerCapture(e.pointerId);
+  swipe = {id:e.pointerId, x:e.clientX, y:e.clientY, dragging:false};
+};
+function cancelSwipe(){
+  if (!swipe) return;
+  swipe = null;
+  if (world) world.move(island, 1);
+  else $('#islandTitle').style.transform = '';
+}
+sky.onpointercancel = sky.onlostpointercapture = e => {
+  if (e.pointerId === swipe?.id) cancelSwipe();
+};
+sky.onpointermove = e => {
+  if (e.pointerId !== swipe?.id) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if (!swipe.dragging){
+    if (Math.hypot(dx,dy) < 6) return;
+    if (Math.abs(dy) >= Math.abs(dx)) return cancelSwipe();
+    swipe.dragging = true;
+  }
+  if (world) world.drag(dx);
+  else $('#islandTitle').style.transform = 'translateX(' + dx + 'px)';
+};
+sky.onpointerup = e => {
+  if (e.pointerId !== swipe?.id) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if (Math.abs(dx) > 32 && (swipe.dragging || Math.abs(dx) > Math.abs(dy))){
+    return visit(island - Math.sign(dx));
+  }
+  if (!swipe.dragging && Math.hypot(dx,dy) < 8){
+    const bounds = sky.getBoundingClientRect();
+    const offset = (e.clientX - bounds.left) / bounds.width - .5;
+    if (Math.abs(offset) > .22) return visit(island + Math.sign(offset));
+  }
+  cancelSwipe();
+};
+visit(0);
 
 /* ───────────────────── 5 · SEND IT ───────────────────── */
-const prettyDate = v => {
-  const [y,m,d] = v.split('-').map(Number);
-  return new Date(y, m-1, d).toLocaleDateString(undefined,
-    { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-};
-const prettyTime = v => { const [h,m] = v.split(':').map(Number); return fmtTime(h,m); };
-
-$('#send').addEventListener('click', async () => {
+$('#send').addEventListener('click', () => {
+  if (current !== 's5' || !checkPhone({ reveal:true })) return;
   const btn = $('#send');
   btn.disabled = true; btn.textContent = 'Locking it in…';
 
   const plan = {
-    when: `${prettyDate(state.date)} at ${prettyTime(state.time)}`,
-    phone: prettyPhone(state.phone),
-    food: state.foods.length ? state.foods.join(', ') : 'she left it up to me (terrifying)',
+    answer: state.answer === 'fine' ? 'fine 🙄 (still counts)' : 'yes 💗',
+    when: [...state.dates].sort().map(prettyDate).join(', '),
+    plan: planItems().join(', '),
+    phone: `+91 ${state.phone.slice(0,5)} ${state.phone.slice(5)}`,
     'no button dodges': dodges,
   };
 
+  $('#passengers').textContent = (HER_NAME || 'You') + ' & me';
   $('#receipt').innerHTML = `
     <dt>When</dt><dd>${esc(plan.when)}</dd>
-    <dt>Eating</dt><dd>${esc(plan.food)}</dd>
-    <dt>You</dt><dd>${esc(plan.phone)}</dd>`;
-
-  Hearts.burst(34);
+    <dt>Our itinerary</dt><dd>${esc(plan.plan)}</dd>
+    <dt>Contact</dt><dd>${esc(plan.phone)}</dd>`;
+  deliver(plan);
   go('s6');
-  await deliver(plan);
 });
 
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -814,7 +1368,11 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
 
-async function deliver(plan){
+const pending = new Map();
+let currentDelivery;
+const retryDelivery = $('#retryDelivery');
+
+function deliver(plan){
   const configured = ACCESS_KEY && !ACCESS_KEY.startsWith('PASTE_');
   if (!configured){
     console.warn('[PickTheDate] No Web3Forms access key set — nothing was emailed.');
@@ -823,40 +1381,101 @@ async function deliver(plan){
       $('#setup').style.display = 'block';
       $('#setup').innerHTML = 'Setup note (only visible on localhost): no email was sent. Grab a free key at web3forms.com and paste it into <code>ACCESS_KEY</code> near the bottom of <code>index.html</code>.';
     }
+    $('#delivery').textContent = 'Please send me a screenshot of our pass.';
     return;
   }
   const body = {
     access_key: ACCESS_KEY,
-    subject: `💗 SHE SAID YES${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
+    subject: `💗 SHE SAID ${state.answer === 'fine' ? 'FINE (it counts)' : 'YES'}${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
     from_name: 'Pick The Date',
     ...(HER_NAME ? { name: HER_NAME } : {}),
     ...plan
   };
+  // Save before starting the request, including when the tab closes mid-send.
+  currentDelivery = 'ptd_pending:' + Date.now();
+  const payload = JSON.stringify(body);
+  store.set(currentDelivery, payload);
+  pending.set(currentDelivery, { payload });
+  sendPending(currentDelivery);
+}
+
+async function sendPending(key){
+  const item = pending.get(key);
+  if (!item || item.sending) return;
+  item.sending = true;
+  clearTimeout(item.timer);
+  if (key === currentDelivery){
+    retryDelivery.hidden = true;
+    $('#delivery').textContent = 'Sending our plans…';
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  let accepted = false, transient = true;
   try {
     const r = await fetch('https://api.web3forms.com/submit', {
-      method:'POST',
+      method:'POST', keepalive:true, signal:controller.signal,
       headers:{ 'Content-Type':'application/json', Accept:'application/json' },
-      body: JSON.stringify(body)
+      body:item.payload
     });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    store.del('ptd_pending');
-  } catch (err) {
-    console.warn('[PickTheDate] Delivery failed, queued for retry.', err);
-    store.set('ptd_pending', JSON.stringify(body));   // retried on next load
+    transient = r.status >= 500 || r.status === 408;
+    accepted = r.ok && (await r.json()).success === true;
+  } catch {
+    // No confirmed response. Keep the saved copy for the next attempt.
+  } finally {
+    clearTimeout(timeout);
+    item.sending = false;
+  }
+  if (accepted){
+    pending.delete(key);
+    store.del(key);
+    if (key === currentDelivery) confirmDelivery();
+    return;
+  }
+  if (!pending.has(key)) return;
+  if (key === currentDelivery){
+    $('#delivery').textContent = 'Sending isn’t confirmed. Try again or send me a screenshot of our pass.';
+    retryDelivery.hidden = false;
+  }
+  if (transient && !item.retried && navigator.onLine){
+    item.retried = true;
+    item.timer = setTimeout(() => sendPending(key), 4000);
   }
 }
 
-/* if the network died mid-yes, try again the next time the page opens */
-(async () => {
-  const queued = store.get('ptd_pending');
-  if (!queued) return;
-  try {
-    const r = await fetch('https://api.web3forms.com/submit', {
-      method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body: queued
-    });
-    if (r.ok) store.del('ptd_pending');
-  } catch {}
-})();
+function confirmDelivery(){
+  retryDelivery.hidden = true;
+  $('#passTitle').textContent = "It's official.";
+  $('#delivery').textContent = 'Plans sent. I can’t wait to see you.';
+  Hearts.burst(34);
+}
+
+// Keep each submission independent. Also recover the previous single-slot queue.
+function recoverPending(){
+  let keys;
+  try { keys = Object.keys(localStorage); } catch { return; }
+  for (const key of keys){
+    if (key !== 'ptd_pending' && !/^ptd_pending:\d+$/.test(key)) continue;
+    if (key !== 'ptd_pending' && Date.now() - Number(key.split(':')[1]) > 7 * 86400000){
+      store.del(key);
+      continue;
+    }
+    const payload = store.get(key);
+    if (!payload) continue;
+    try {
+      if (JSON.parse(payload).access_key !== ACCESS_KEY) continue;
+    } catch { continue; }
+    pending.set(key, { payload });
+    sendPending(key);
+  }
+}
+retryDelivery.onclick = () => sendPending(currentDelivery);
+addEventListener('storage', e => {
+  if (e.key === currentDelivery || e.newValue !== null || e.oldValue !== pending.get(e.key)?.payload) return;
+  clearTimeout(pending.get(e.key).timer);
+  pending.delete(e.key);
+});
+addEventListener('online', () => pending.forEach((_, key) => sendPending(key)));
+recoverPending();
 </script>
 </body>
 </html>
