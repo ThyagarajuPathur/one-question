@@ -349,7 +349,7 @@ textarea{min-height:82px;resize:vertical;line-height:1.5}
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=7">
+<link rel="stylesheet" href="journey.css?v=5">
 </head>
 <body>
 
@@ -1303,9 +1303,7 @@ sky.onpointerdown = e => {
 };
 function cancelSwipe(){
   if (!swipe) return;
-  const { dragging } = swipe;
   swipe = null;
-  if (!dragging) return;
   if (world) world.move(island, 1);
   else $('#islandTitle').style.transform = '';
 }
@@ -1316,7 +1314,8 @@ sky.onpointermove = e => {
   if (e.pointerId !== swipe?.id) return;
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
   if (!swipe.dragging){
-    if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (Math.hypot(dx,dy) < 6) return;
+    if (Math.abs(dy) >= Math.abs(dx)) return cancelSwipe();
     swipe.dragging = true;
   }
   if (world) world.drag(dx);
@@ -1325,7 +1324,7 @@ sky.onpointermove = e => {
 sky.onpointerup = e => {
   if (e.pointerId !== swipe?.id) return;
   const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-  if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy)){
+  if (Math.abs(dx) > 32 && (swipe.dragging || Math.abs(dx) > Math.abs(dy))){
     return visit(island - Math.sign(dx));
   }
   if (!swipe.dragging && Math.hypot(dx,dy) < 8){

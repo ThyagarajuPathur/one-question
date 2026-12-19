@@ -22,8 +22,7 @@
 }
 #sky{
   position:relative;isolation:isolate;height:clamp(260px,39vh,420px);
-  /* Reserve single-finger gestures here for the carousel, even when the journey scrolls. */
-  overflow:hidden;touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;
+  overflow:hidden;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none;
 }
 #sky:active{cursor:grabbing}
 #sky:focus-visible{outline-offset:-4px;border-radius:0}
