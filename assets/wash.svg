@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 614 325" preserveAspectRatio="none">
+  <defs>
+    <filter id="bleed">
+      <feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="4" seed="17" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="95" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <radialGradient id="paper" cx="50%" cy="42%" r="19%">
+      <stop offset=".32" stop-color="#fff8ef" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#fff1e9" stop-opacity=".46"/>
+      <stop offset=".78" stop-color="#fff4eb" stop-opacity=".91"/>
+      <stop offset="1" stop-color="#fffaf3"/>
+    </radialGradient>
+  </defs>
+  <rect x="-60" y="-60" width="734" height="445" fill="url(#paper)" filter="url(#bleed)"/>
+</svg>

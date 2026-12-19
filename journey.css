@@ -116,9 +116,14 @@
   background:transparent;border:none;text-align:center;
 }
 #memoryPlayer::backdrop{background:#230e1bec}
-#memoryPlayer video{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:black}
+#memoryToggle{
+  display:block;width:100%;border:none;border-radius:16px;background:black;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#memoryPlayer video{display:block;width:100%;aspect-ratio:9/16;border-radius:inherit;pointer-events:none}
+#memoryPlayer video::-webkit-media-controls{display:none}
 #memoryPlayer a{display:block;padding:10px;color:white}
-#memoryPlayer button{
+#memoryPlayer form button{
   margin-top:14px;min-height:44px;padding:0 18px;border:none;border-radius:99px;
   font:800 15px Nunito,system-ui,sans-serif;background:#fff5f3;color:var(--berry);cursor:pointer;
 }

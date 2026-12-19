@@ -77,9 +77,15 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
   transition:opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
 }
 .screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+.said-yes #s2.active{transition:opacity .3s}
 .screen.leaving{transform:translate3d(0,-26px,0) scale(.975)}
 .celebrating #s1{opacity:0;transform:scale(.86);pointer-events:none;transition:.3s ease-in}
 .celebrating #scrim{opacity:0}
+#heartbeat{
+  position:fixed;inset:0;margin:auto;width:19vmin;height:17.1vmin;
+  pointer-events:none;opacity:0;overflow:visible;
+}
+#heartbeat svg{display:block;width:100%;filter:drop-shadow(0 0 2.5vmin #ff4d8e99)}
 
 /* The question sits directly among the hearts, like a handwritten note. */
 .letter{margin:auto;text-align:center;color:var(--berry);max-width:100%}
@@ -93,12 +99,21 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 @media(prefers-reduced-motion:no-preference){
   .active :is(.letter,.pen) path.underline{animation:underline .55s var(--ease) .25s backwards;stroke-dasharray:1}
   @keyframes underline{from{stroke-dashoffset:1}}
-  .said-yes #s2.active .mail{animation:unseal .65s var(--spring) both}
-  .said-yes #s2.active h1{animation:reveal .52s var(--ease) .12s both}
-  .said-yes #s2.active #reactNote{animation:reveal .52s var(--ease) .22s both}
-  .said-yes #s2.active .row{animation:reveal .52s var(--ease) .32s both}
-  @keyframes unseal{from{transform:scale(.35) rotate(12deg);opacity:0}}
-  @keyframes reveal{from{translate:0 18px;opacity:0}}
+  .said-yes #s2.active .print img{animation:develop 2.2s ease-out}
+  .said-yes #s2.active .print::after{
+    content:"";position:absolute;inset:0;background:url(assets/wash.svg) center/100% 100%;
+    transform-origin:50% 42%;animation:watercolor 2.25s ease-in-out forwards;
+  }
+  @keyframes develop{
+    from{filter:blur(10px) saturate(.65) brightness(1.6);opacity:.25}
+    48%{filter:blur(2px) saturate(.9) brightness(1.15);opacity:.9}
+    to{filter:none;opacity:1}
+  }
+  @keyframes watercolor{
+    from{transform:scale(1);opacity:.88}
+    55%{transform:scale(2.9);opacity:.68}
+    to{transform:scale(5);opacity:0}
+  }
 }
 .pen{position:relative;display:inline-block}
 .btn svg{width:1em;margin-left:4px;vertical-align:-2px;fill:currentColor}
@@ -118,6 +133,24 @@ h1{font:400 clamp(32px,12vw,64px)/.99 Caprasimo,Georgia,serif;letter-spacing:-.0
 }
 #reactTitle .soft::after{left:calc(100% + 15px);transform:rotate(-15deg);box-shadow:-4px -10px #ed5b85}
 #reactNote{margin:13px 0 4px;transform:rotate(-4deg);font-size:clamp(26px,7.4vw,34px)}
+/* Keep the envelope above the heading for the alternate response. */
+body:not(.said-yes) #s2 .card{display:flex;flex-direction:column}
+body:not(.said-yes) .snapshot{display:contents}
+body:not(.said-yes) .print{display:none}
+body:not(.said-yes) .mail{order:-1}
+.said-yes .snapshot{
+  position:relative;width:min(77vw,325px);margin:0 auto;
+  padding:10px 10px 8px;transform:rotate(-4deg);border-radius:4px;background:#fffdfa;
+  box-shadow:0 2px 4px #85234a15,0 12px 26px -9px #8f26555c;
+}
+.print{position:relative;overflow:hidden;border-radius:1px;background:#fff5ee}
+.print img{display:block;width:100%;height:auto}
+.said-yes .mail{
+  position:absolute;width:25%;right:-10%;bottom:10%;margin:0;transform:rotate(17deg);
+  filter:drop-shadow(0 2px 0 white) drop-shadow(2px 0 0 white) drop-shadow(-2px -1px 0 white) drop-shadow(0 3px 3px #af2c592f);
+}
+.said-yes #reactNote{margin:7px 0 0;transform:none;font-size:clamp(24px,7.2vw,30px)}
+.said-yes #s2 .row{margin-top:clamp(28px,5.4svh,42px)}
 .btn{
   font:800 clamp(17px,2.6vw,20px) Nunito,sans-serif;
   color:white;background:var(--selected);
@@ -133,7 +166,7 @@ h1{font:400 clamp(32px,12vw,64px)/.99 Caprasimo,Georgia,serif;letter-spacing:-.0
   box-shadow:none;font-size:15px;padding:.7em 1.2em;
 }
 :focus-visible{outline:3px solid var(--berry);outline-offset:3px}
-h1:focus{outline:none}
+h1:focus,#reactNote:focus{outline:none}
 #days,#sky{-webkit-tap-highlight-color:transparent}
 
 .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:30px}
@@ -267,15 +300,27 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.12s !important}
+  .said-yes #s2 *{transition-duration:0s !important}
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=14">
+<link rel="stylesheet" href="journey.css?v=15">
 </head>
 <body>
 
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="scrim" aria-hidden="true"></div>
+<div id="heartbeat" aria-hidden="true">
+  <svg viewBox="0 0 100 90" fill="none">
+    <defs>
+      <radialGradient id="heartPink" cx="37%" cy="20%" r="80%">
+        <stop stop-color="#ff8cb6"/><stop offset=".56" stop-color="#ff4488"/><stop offset="1" stop-color="#df1252"/>
+      </radialGradient>
+    </defs>
+    <path fill="url(#heartPink)" d="M50 89C42 85 1 60 1 29C1 0 34 -8 50 14C66 -8 99 0 99 29C99 60 58 85 50 89Z"/>
+    <path d="M10 27Q12 12 26 10" stroke="#fff" opacity=".7" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+</div>
 <div class="edge" aria-hidden="true"></div>
 <div class="edge bottom" aria-hidden="true"></div>
 
@@ -295,22 +340,27 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
   </section>
   <section class="screen" id="s2">
     <div class="card">
-      <svg class="mail" aria-hidden="true" viewBox="0 0 170 147" fill="none">
-        <defs>
-          <linearGradient id="rose" x2="0.4" y2="1"><stop stop-color="#ffccd0"/><stop offset="1" stop-color="#ff92af"/></linearGradient>
-          <path id="letterHeart" d="M85 89C46 65 75 44 85 62C97 42 123 67 85 89Z"/>
-        </defs>
-        <path d="M20 64L79 21Q85 16 90 20L150 64V137H20Z" fill="#f1859a" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="34" y="42" width="102" height="71" rx="5" fill="#fffaf0" stroke="#e8788f" stroke-width="1.7"/>
-        <use href="#letterHeart" fill="#9ddaff" transform="translate(89 68) scale(1.22) translate(-85 -71)"/>
-        <use href="#letterHeart" fill="#f23e82"/>
-        <path d="M20 64L84 106L150 64V137H20Z" fill="url(#rose)" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M20 137L79 96Q85 92 91 96L150 137Z" fill="#ffb8c8" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M17 41L9 34M35 30L30 17M52 22L51 12M129 28L140 17M144 43L161 39" stroke="#eb567f" stroke-width="3.6" stroke-linecap="round"/>
-        </svg>
       <p class="eyebrow" id="reactPre" hidden></p>
       <h1 id="reactTitle"></h1>
-      <p class="hand" id="reactNote"></p>
+      <figure class="snapshot">
+        <div class="print">
+          <img src="assets/speechless.jpg" width="614" height="325" alt="A LEGO figure in a white tuxedo stands speechless in the crowd">
+        </div>
+        <svg class="mail" aria-hidden="true" viewBox="0 0 170 147" fill="none">
+          <defs>
+            <linearGradient id="rose" x2="0.4" y2="1"><stop stop-color="#ffccd0"/><stop offset="1" stop-color="#ff92af"/></linearGradient>
+            <path id="letterHeart" d="M85 89C46 65 75 44 85 62C97 42 123 67 85 89Z"/>
+          </defs>
+          <path d="M20 64L79 21Q85 16 90 20L150 64V137H20Z" fill="#f1859a" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="34" y="42" width="102" height="71" rx="5" fill="#fffaf0" stroke="#e8788f" stroke-width="1.7"/>
+          <use href="#letterHeart" fill="#9ddaff" transform="translate(89 68) scale(1.22) translate(-85 -71)"/>
+          <use href="#letterHeart" fill="#f23e82"/>
+          <path d="M20 64L84 106L150 64V137H20Z" fill="url(#rose)" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 137L79 96Q85 92 91 96L150 137Z" fill="#ffb8c8" stroke="#c64169" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M17 41L9 34M35 30L30 17M52 22L51 12M129 28L140 17M144 43L161 39" stroke="#eb567f" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>
+        <figcaption class="hand" id="reactNote"></figcaption>
+      </figure>
       <div class="row"><button class="btn" id="planIt"></button></div>
     </div>
   </section>
@@ -457,7 +507,7 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
         <footer><span>Seats <strong>01A + 01B</strong></span><span>Gate <strong>Forever</strong></span><i aria-hidden="true"></i></footer>
         <a id="memoryLink" href="assets/how-i-felt.mp4" aria-haspopup="dialog" target="_blank" rel="noopener">
           <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"/><path d="M13 9.5 23 16 13 22.5Z" fill="white"/></svg>
-          <span>How I felt every time I saw you</span>
+          <span>Me, every time I see you</span>
         </a>
       </article>
       <p id="delivery" role="status"></p>
@@ -468,7 +518,9 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
 </main>
 
 <dialog id="memoryPlayer" aria-labelledby="memoryLink">
-  <video controls playsinline preload="none" aria-label="How I felt every time I saw you"></video>
+  <button type="button" id="memoryToggle" aria-label="Play video">
+    <video playsinline preload="none" aria-label="Me, every time I see you"></video>
+  </button>
   <a href="https://www.instagram.com/reel/DR-qAXqEmxQ/" target="_blank" rel="noopener noreferrer" hidden>Watch on Instagram</a>
   <form method="dialog"><button type="submit" autofocus>✕ &nbsp; Close</button></form>
 </dialog>
@@ -496,8 +548,8 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const Hearts = (() => {
   const cv = $('#bg');
   let renderer, scene, cam, mesh, data = [], count = 0, raf = 0;
-  let celebrationStart = null, blue, rose, tint;
-  const scatterAt = 1.48, revealAt = 1.72, settleAt = 2.65;
+  let celebrationStart = null, blue, tint;
+  const scatterAt = 1.78, revealAt = 2.08, settleAt = 2.95;
   let spin = 1, camZ = 17, camZTarget = 17;
   const mouse = { x:0, y:0 }, camPos = { x:0, y:0 };
   let q, sc, mat4;                       // scratch objects, created once THREE is confirmed
@@ -539,7 +591,6 @@ const Hearts = (() => {
 
     const palette = [0xFF6FA5,0xE5227D,0xFF9CC4,0xFFB3D4,0xFF4E93,0xFFD9E9].map(c => new THREE.Color(c));
     blue = new THREE.Color(0x409aff);
-    rose = new THREE.Color(0xdf1252);
     tint = new THREE.Color();
     for (let i=0;i<count;i++){
       data.push({
@@ -565,6 +616,21 @@ const Hearts = (() => {
 
   let t = 0, last = performance.now();
 
+  // Keep the two beats independent of camera movement and the orbit's release.
+  function heartbeat(){
+    const end = revealAt + .33;
+    const pulse = (time, scale, opacity = 1) => ({
+      offset:time / end, transform:`scale(${scale})`, opacity, filter:'none', easing:'ease-in-out'
+    });
+    $('#heartbeat').animate([
+      pulse(.36, .24, 0), pulse(.8, 1),
+      pulse(.98, 1.25), pulse(1.23, 1),
+      pulse(1.46, 1.36), pulse(scatterAt, 1),
+      { ...pulse(revealAt, 1.7, .62), filter:'brightness(1.3) blur(.5vmin)' },
+      { ...pulse(end, 2.6, 0), filter:'brightness(1.8) blur(2vmin)' }
+    ], end * 1000);
+  }
+
   // Work in fractions of the shorter screen edge so the orbit stays round
   // in both orientations. Ease back into the normal drift at the new positions.
   function whirl(d, i, age){
@@ -573,22 +639,20 @@ const Hearts = (() => {
     const windup = smoothstep(age, 1.16, scatterAt);
     const release = smoothstep(age - d.ph * .018, scatterAt, settleAt - .12);
     const spread = 1 - (1 - release) ** 4;
-    const turn = smoothstep(age, 0, 2.04) * Math.PI * 2;
-    const angle = (i - 1) * Math.PI * 2 / (count - 1) - turn - .32 * spread;
+    const turn = smoothstep(age, 0, scatterAt + .55) * Math.PI * 2;
+    const angle = i * Math.PI * 2 / count - turn - .32 * spread;
     const x = Math.cos(angle), y = Math.sin(angle);
     const edge = .5 / (Math.max(Math.abs(x) / cam.aspect, Math.abs(y)) * Math.min(cam.aspect, 1));
-    const orbit = i === 0 ? 0 : (.25 + .067 * (i % 3) + .023 * Math.sin(d.ph + turn)) * (1 - .22 * windup);
+    const orbit = (.25 + .067 * (i % 3) + .023 * Math.sin(d.ph + turn)) * (1 - .22 * windup);
     // Scatter in a circle first, then fan out toward the longer edges.
     const target = lerp(.55, edge, spread * spread) * (.69 + .96 * d.ph / (2 * Math.PI));
     const radius = lerp(orbit, target, spread);
-    const depth = lerp(i === 0 ? 13 : 16 + 2 * Math.sin(d.ph), 17 + d.ph, spread);
+    const depth = lerp(16 + 2 * Math.sin(d.ph), 17 + d.ph, spread);
     const unit = 2 * depth * Math.tan(cam.fov * Math.PI / 360) * Math.min(cam.aspect, 1);
     d.p.set(x * radius * unit, y * radius * unit, camZ - depth).lerp(d.start, 1 - gather);
 
-    // The centre heart beats once as the others pull in, then joins the burst.
-    const beat = Math.sin(Math.PI * smoothstep(age, 1.14, 1.66));
-    const size = i === 0 ? .155 + .04 * beat : (.027 + .027 * d.s) * Math.sqrt(58 / count);
-    const tilt = i === 0 ? .18 : .48;
+    const size = (.027 + .027 * d.s) * Math.sqrt(58 / count);
+    const tilt = .48;
     d.r.set(
       tilt * Math.sin(d.ph + turn), tilt * Math.cos(d.ph + turn),
       tilt * Math.sin(angle * 2) + spread * (d.ph - Math.PI)
@@ -638,7 +702,6 @@ const Hearts = (() => {
       const { smoothstep } = THREE.MathUtils;
       const focus = smoothstep(elapsed, .12, .72) * (1 - smoothstep(elapsed, scatterAt, settleAt));
       mesh.material.specular.setScalar(1 - .9 * focus);
-      mesh.setColorAt(0, tint.copy(data[0].pink).lerp(rose, focus));
       for (let i=4; i<count; i+=8){
         const delay = data[i].ph / (2 * Math.PI);
         const amount = smoothstep(elapsed - delay, 0, 5);
@@ -689,6 +752,7 @@ const Hearts = (() => {
       document.body.classList.add('said-yes');
       if (mesh) celebrationStart = performance.now();
       if (REDUCED) return 0;
+      heartbeat();
       if (mesh){
         mouse.x = mouse.y = 0;
         for (const d of data){
@@ -708,7 +772,7 @@ const Hearts = (() => {
             { transform:heart.style.transform, offset:0, easing:'ease-in-out' },
             { transform:ring(0, 32), offset:.27 },
             { transform:ring(300, 24), offset:scatterAt / settleAt, easing:'ease-out' },
-            { transform:ring(360, 43), offset:.72, easing:'ease-out' },
+            { transform:ring(360, 43), offset:.77, easing:'ease-out' },
             { transform:heart.style.transform, offset:1 }
           ], { duration:settleAt * 1000 });
         });
@@ -747,7 +811,8 @@ function go(id){
   if (id === 's4') exploreIslands();
   Hearts.depth(MOOD[id]);
   $('#no').classList.toggle('live', id === 's1');
-  const h = $('h1', to); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+  const heading = $('h1:not([hidden])', to) || $('#reactNote', to);
+  if (heading) { heading.setAttribute('tabindex','-1'); heading.focus({preventScroll:true}); }
 }
 
 /* ───────────────────── 1 · THE COWARDLY NO ───────────────────── */
@@ -858,8 +923,8 @@ addEventListener('pointermove', e => {
 /* "fine 🙄" is not a yes — the reaction answers the button she actually tapped */
 const REACTIONS = {
   yes:  { pre:   '',
-          title: 'You said <span class="soft">yes.</span>',
-          note:  'Hehe, finally.',
+          title: '',
+          note:  'Finally…',
           cta:   "Let's plan it 💗" },
   fine: { pre:   'the “no” button gave up before you did',
           title: '“Fine” still <span class="soft">counts.</span>',
@@ -869,16 +934,22 @@ const REACTIONS = {
 
 // Load the boarding pass clip only when she opens it.
 const memoryLink = $('#memoryLink'), memoryPlayer = $('#memoryPlayer');
-const memoryVideo = $('video', memoryPlayer);
+const memoryVideo = $('video', memoryPlayer), memoryToggle = $('#memoryToggle');
+function playMemory(){
+  memoryVideo.play().catch(error => {
+    if (error.name !== 'AbortError') $('a', memoryPlayer).hidden = false;
+  });
+}
+memoryToggle.onclick = () => memoryVideo.paused ? playMemory() : memoryVideo.pause();
+memoryVideo.onplay = () => memoryToggle.setAttribute('aria-label', 'Pause video');
+memoryVideo.onpause = () => memoryToggle.setAttribute('aria-label', 'Play video');
 memoryLink.onclick = e => {
   if (!memoryPlayer.showModal || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   memoryPlayer.showModal();
   if (!memoryVideo.src || memoryVideo.error) memoryVideo.src = memoryLink.href;
   else memoryVideo.currentTime = 0;
-  memoryVideo.play().catch(error => {
-    if (error.name !== 'AbortError') $('a', memoryPlayer).hidden = false;
-  });
+  playMemory();
 };
 memoryVideo.onerror = () => { $('a', memoryPlayer).hidden = false; };
 memoryPlayer.onclose = () => {
@@ -891,6 +962,7 @@ function renderReaction(answer){
   $('#reactPre').textContent = r.pre;
   $('#reactPre').toggleAttribute('hidden', !r.pre);
   $('#reactTitle').innerHTML = r.title;
+  $('#reactTitle').hidden = !r.title;
   $('#reactNote').textContent = r.note;
   $('#planIt').setAttribute('aria-label', r.cta);
   $('#planIt').textContent = r.cta.replace('💗', '');
