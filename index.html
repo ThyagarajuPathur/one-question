@@ -108,10 +108,10 @@ body.answered #heartField{opacity:.9}
 @media(prefers-reduced-motion:no-preference){
   .active :is(.letter,.pen) path.underline{animation:underline .55s var(--ease) .25s backwards;stroke-dasharray:1}
   @keyframes underline{from{stroke-dashoffset:1}}
-  .said-yes #s2.active .print img{animation:develop 2.2s ease-out}
+  .said-yes #s2.active .print img{animation:develop .7s ease-out}
   .said-yes #s2.active .print::after{
     content:"";position:absolute;inset:0;background:url(assets/wash.svg) center/100% 100%;
-    transform-origin:50% 42%;animation:watercolor 2.25s ease-in-out forwards;
+    transform-origin:50% 42%;animation:watercolor .75s ease-in-out forwards;
   }
   @keyframes develop{
     from{filter:blur(10px) saturate(.65) brightness(1.6);opacity:.25}
@@ -148,7 +148,7 @@ body:not(.said-yes) .mail{order:-1}
 .print{position:relative;overflow:hidden;border-radius:1px;background:#fff5ee}
 .print img{display:block;width:100%;height:auto}
 .said-yes .mail{
-  position:absolute;width:25%;right:-10%;bottom:10%;margin:0;transform:rotate(17deg);
+  position:absolute;width:25%;right:-8%;bottom:10%;margin:0;transform:rotate(17deg);
   filter:drop-shadow(0 2px 0 white) drop-shadow(2px 0 0 white) drop-shadow(-2px -1px 0 white) drop-shadow(0 3px 3px #af2c592f);
 }
 .said-yes #reactNote{margin:7px 0 0;transform:none;font-size:clamp(24px,7.2vw,30px)}
@@ -211,6 +211,7 @@ h1:focus,#reactNote:focus{outline:none}
 .days.has-earlier{--fade-left:7%}
 .days.has-later{--fade-right:7%}
 .days::-webkit-scrollbar{display:none}
+.days.looping{scroll-snap-type:none;overflow-anchor:none;--fade-left:7%;--fade-right:7%}
 .days.dragging{cursor:grabbing;scroll-snap-type:none}
 .chip.day{
   flex:0 0 calc((100% - 4 * var(--gap)) / 5);scroll-snap-align:center;min-height:110px;
@@ -313,7 +314,7 @@ h1:focus,#reactNote:focus{outline:none}
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=20">
+<link rel="stylesheet" href="journey.css?v=24">
 <script src="boarding-pass.js?v=2" defer></script>
 </head>
 <body>
@@ -353,7 +354,7 @@ h1:focus,#reactNote:focus{outline:none}
       <h1 id="reactTitle"></h1>
       <figure class="snapshot">
         <div class="print">
-          <img src="assets/speechless.jpg" width="614" height="325" alt="A LEGO figure in a white tuxedo stands speechless in the crowd">
+          <img data-src="assets/speechless.gif" width="480" height="360" alt="A LEGO figure in a white tuxedo looks up and breaks into a smile">
         </div>
         <svg class="mail" aria-hidden="true" viewBox="0 0 170 147" fill="none">
           <defs>
@@ -450,26 +451,7 @@ h1:focus,#reactNote:focus{outline:none}
       <h1 id="planTitle">How about…</h1>
       <div id="plans" role="radiogroup" aria-labelledby="planTitle">
         <label>
-          <input type="radio" name="plan" value="Bowling and dessert">
-          <svg viewBox="0 0 62 62" aria-hidden="true">
-            <g transform="rotate(13 40 31)">
-              <path d="M35 52C26 35 39 30 35 18C30 2 49 2 44 18C40 30 54 35 45 52Z" fill="#fff8ea"/>
-              <path d="M36 20H43M36 24H43" stroke="#d23e69" stroke-width="2.8"/>
-            </g>
-            <g class="bowling-ball">
-              <circle cx="21" cy="39" r="15" fill="#fa9bb0"/>
-              <path d="M17 31l-1 1M23 30l1 1M21 36l-1 1" stroke-width="3.5"/>
-              <path d="M11 40Q12 46 18 49" stroke="#fff1ed" stroke-width="2.5"/>
-            </g>
-            <path d="M15 16l-5-4M23 14l1-7M11 22l-6-1M7 54h45"/>
-          </svg>
-          <span><strong>A friendly bet</strong>Two games of bowling. Whoever loses buys dessert.</span>
-          <svg class="pick" viewBox="0 0 32 32" aria-hidden="true">
-            <path id="planHeart" d="M16 28C8 21 3 18 3 11C3 3 12 2 16 9C21 1 30 4 29 12C28 18 21 23 16 28Z"/>
-          </svg>
-        </label>
-        <label>
-          <input type="radio" name="plan" value="A long drive to a destination of your choice">
+          <input type="radio" name="plan" value="A long drive to a spot of Pinky’s choice">
           <svg viewBox="0 0 62 62" aria-hidden="true">
             <g class="drive-car">
               <path d="M10 43L15 28Q16 24 21 24H41Q45 24 47 28L52 43" fill="#fff5e9"/>
@@ -478,24 +460,49 @@ h1:focus,#reactNote:focus{outline:none}
               <path d="M25 45H37M12 34L7 31M50 34L55 31" />
               <circle cx="15" cy="42" r="3.5" fill="#ffea9b"/><circle cx="47" cy="42" r="3.5" fill="#ffea9b"/>
             </g>
-            <path d="M24 14V6L37 3V12" stroke-width="2.5"/>
-            <ellipse cx="21" cy="15" rx="3.4" ry="2.6" fill="#f16e93"/><ellipse cx="34" cy="13" rx="3.4" ry="2.6" fill="#f16e93"/>
-            <path d="M49 10V18M45 14H53M9 16V21M6.5 18.5H11.5"/>
+            <g class="drive-notes">
+              <path d="M24 14V6L37 3V12" stroke-width="2.5"/>
+              <ellipse cx="21" cy="15" rx="3.4" ry="2.6" fill="#f16e93"/><ellipse cx="34" cy="13" rx="3.4" ry="2.6" fill="#f16e93"/>
+            </g>
+            <path class="drive-sparks" d="M49 10V18M45 14H53M9 16V21M6.5 18.5H11.5"/>
           </svg>
-          <span><strong>The long way there</strong>You pick the destination. I’ll drive. We’ll figure out the rest.</span>
+          <span><strong>A long drive</strong>You tell me where. I’ll drive.</span>
+          <svg class="pick" viewBox="0 0 32 32" aria-hidden="true">
+            <path id="planHeart" d="M16 28C8 21 3 18 3 11C3 3 12 2 16 9C21 1 30 4 29 12C28 18 21 23 16 28Z"/>
+          </svg>
+        </label>
+        <label>
+          <input type="radio" name="plan" value="A walk or a trek in nature">
+          <svg viewBox="0 0 62 62" aria-hidden="true">
+            <g class="trail-sun">
+              <circle cx="38" cy="21" r="9" fill="#ffdc92"/>
+              <path class="sun-rays" d="M38 4v4m12 1-3 3m8 9h-4M26 9l3 3"/>
+            </g>
+            <path d="M6 47 23 17 41 47Z" fill="#ffc4d1"/>
+            <path d="M16 29l7-12 8 13-6-3-4 4Z" fill="#fff7ee"/>
+            <path d="M28 47 45 25 58 47Z" fill="#ff99b1"/>
+            <path d="M4 47h55M13 53h12m12 3h10"/>
+            <g class="trail-tree">
+              <path d="M9 43V33"/>
+              <path d="M2 37 9 23 16 37Z" fill="#fff1eb"/>
+            </g>
+          </svg>
+          <span><strong>Out in nature</strong>A walk or a trek.<br>I’ll try to keep up…</span>
           <svg class="pick" viewBox="0 0 32 32" aria-hidden="true"><use href="#planHeart"/></svg>
         </label>
         <label>
-          <input type="radio" name="plan" value="Just us — a quiet café and a long walk">
+          <input type="radio" name="plan" value="We’ll decide after we meet">
           <svg viewBox="0 0 62 62" aria-hidden="true">
-            <path class="cafe-steam" d="M17 17C9 12 23 9 16 5M28 16C19 10 33 9 27 2M38 17C31 13 44 10 38 6" stroke="#cf5477"/>
-            <path d="M45 27Q60 21 57 34Q55 42 41 41L42 36Q54 36 52 31Q51 29 45 32Z" fill="#fff6ee"/>
-            <path d="M8 23H46Q46 49 32 49H22Q8 49 8 23Z" fill="#ffbdca"/>
-            <ellipse cx="27" cy="23" rx="19" ry="3.5" fill="#cd8456"/>
-            <path d="M27 43C10 33 24 27 27 34C31 27 44 33 27 43Z" fill="#fff6ee"/>
-            <path d="M3 49H55Q51 55 40 55H17Q8 55 3 49Z" fill="#fff6ee"/>
+            <g class="chat-question">
+              <path d="M21 7C10 7 3 13 3 22Q3 30 11 34L8 42 21 36C32 36 40 31 40 22S32 7 21 7Z" fill="#fff6ee"/>
+              <path d="M13 22h.1m7.9 0h.1m7.9 0h.1" stroke-width="4"/>
+            </g>
+            <g class="chat-reply">
+              <path d="M41 24C30 24 23 30 23 38S31 52 41 52L54 58 51 50Q59 46 59 38C59 30 52 24 41 24Z" fill="#ffb7c9"/>
+              <path class="chat-heart" d="M41 46C24 35 37 28 41 35C45 28 58 35 41 46Z" fill="#fff6ee"/>
+            </g>
           </svg>
-          <span><strong>Just us</strong>A quiet little café, a long walk, and nowhere else to be.</span>
+          <span><strong>No fixed plans</strong>We’ll decide after we meet.</span>
           <svg class="pick" viewBox="0 0 32 32" aria-hidden="true"><use href="#planHeart"/></svg>
         </label>
       </div>
@@ -507,7 +514,6 @@ h1:focus,#reactNote:focus{outline:none}
       </button>
       <textarea id="idea" hidden rows="2" maxlength="200" aria-label="Your date idea"
                 placeholder="Tell me what you’d love to do…"></textarea>
-      <p class="plan-note">Honestly, anywhere with you.</p>
       <div class="foot">
         <button id="backWhen">← Back</button>
         <button class="btn" id="toPhone" disabled>I’d love that <span aria-hidden="true">♥</span></button>
@@ -921,8 +927,12 @@ function go(id){
   current = id;
   if (id === 's3'){
     positionDaysAtStart();
+    dayLoop.resume();
     carpet.start();
-  } else if (from.id === 's3') carpet.stop();
+  } else if (from.id === 's3'){
+    dayLoop.pause();
+    carpet.stop();
+  }
   if (id === 's5') updatePhoneSummary();
   savePlanDraft();
   Hearts.depth(MOOD[id], to);
@@ -1033,10 +1043,18 @@ function accept(answer){
     go('s2');
     return;
   }
+  // Fetch during the celebration, then start the GIF when the photo appears.
+  const photo = $('.print img');
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.href = photo.dataset.src;
+  document.head.append(preload);
   const delay = Hearts.celebrate();
   if (delay) document.body.classList.add('celebrating');
   yesBtn.style.transform = 'scale(.9)';
   setTimeout(() => {
+    photo.src = photo.dataset.src;
     document.body.classList.remove('celebrating');
     document.body.classList.add('answered');
     go('s2');
@@ -1184,12 +1202,82 @@ const carpet = (() => {
 })();
 
 function syncDaysCarousel(){
+  if (daysEl.classList.contains('looping')) return;
   daysEl.classList.toggle('has-earlier', daysEl.scrollLeft > 1);
   daysEl.classList.toggle('has-later', daysEl.scrollLeft + daysEl.clientWidth < daysEl.scrollWidth - 1);
   if (!state.dates.size && !state.flexibleDate) updateSwipeHint();
 }
 daysEl.addEventListener('scroll', syncDaysCarousel, { passive:true });
 new ResizeObserver(syncDaysCarousel).observe(daysEl);
+
+// Keep one real button per date so swiping, focus and the drawn rings stay in sync.
+const dayLoop = (() => {
+  const visible = 5;
+  if (REDUCED || availableDays.length <= visible) return { pause(){}, resume(){} };
+  daysEl.classList.add('looping');
+  let frame, timer, last, left, step, start, end;
+  let touching = false, hovering = false;
+
+  function pause(){
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function advance(now){
+    // One day every four seconds, independent of display refresh rate.
+    left += step * Math.min(now - last, 64) / 4000;
+    last = now;
+    if (left >= end){
+      // Move only offscreen dates. The same five stay under the viewport.
+      const chips = $$('.day:enabled', daysEl);
+      daysEl.append(...chips.slice(0, -visible));
+      left = start + (left - end);
+    }
+    daysEl.scrollLeft = left;
+    frame = requestAnimationFrame(advance);
+  }
+
+  function resume(){
+    pause();
+    if (current !== 's3' || document.hidden || touching || hovering ||
+        state.dates.size || state.flexibleDate || daysEl.matches(':focus-visible') ||
+        daysEl.querySelector(':focus-visible')) return;
+    timer = setTimeout(() => {
+      // Measure the buttons, since holiday labels can extend beyond the last one.
+      const chips = $$('.day:enabled', daysEl);
+      const origin = daysEl.firstElementChild.offsetLeft;
+      start = chips[0].offsetLeft - origin;
+      end = chips.at(-visible).offsetLeft - origin;
+      step = (end - start) / (chips.length - visible);
+      left = Math.min(daysEl.scrollLeft, end);
+      last = performance.now();
+      frame = requestAnimationFrame(advance);
+    }, 1500);
+  }
+
+  daysEl.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse'){ hovering = true; pause(); }
+  });
+  daysEl.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse'){ hovering = false; resume(); }
+  });
+  daysEl.addEventListener('pointerdown', () => { touching = true; pause(); });
+  function release(){
+    if (!touching) return;
+    touching = false;
+    resume();
+  }
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  daysEl.addEventListener('wheel', resume, {passive:true});
+  daysEl.addEventListener('scroll', () => { if (!frame) resume(); }, {passive:true});
+  daysEl.addEventListener('focusin', pause);
+  daysEl.addEventListener('focusout', () => queueMicrotask(resume));
+  document.addEventListener('visibilitychange', resume);
+  addEventListener('resize', resume);
+  return { pause, resume };
+})();
 
 let dayDrag = null, suppressDayClick = false;
 daysEl.addEventListener('pointerdown', e => {
@@ -1232,6 +1320,10 @@ flexibleDate.addEventListener('click', () => {
 });
 
 function updateSwipeHint(){
+  if (daysEl.classList.contains('looping')){
+    if (whenHint.textContent !== swipeHint) whenHint.textContent = swipeHint;
+    return;
+  }
   const first = availableDays[0], last = availableDays.at(-1);
   const left = daysEl.scrollLeft, right = left + daysEl.clientWidth;
   const moreDates = availableDays.length > 1 && (first.offsetLeft < left - 2 || last.offsetLeft + last.offsetWidth > right + 2);
@@ -1240,6 +1332,7 @@ function updateSwipeHint(){
 }
 
 function checkWhen(){
+  dayLoop.resume();
   dayChips.forEach(chip => press(chip, state.dates.has(chip.dataset.v)));
   press(flexibleDate, state.flexibleDate);
   const days = [...state.dates].sort();
@@ -1335,10 +1428,7 @@ function showIdea(open, focus = false){
   ownIdea.setAttribute('aria-expanded', String(open));
   if (open){
     previousPlan = picked;
-    if (picked){
-      picked.checked = false;
-      picked.closest('label').classList.remove('just-picked');
-    }
+    if (picked) picked.checked = false;
     if (focus){
       $('#toPhone').scrollIntoView({block:'nearest'});
       idea.focus();
@@ -1354,11 +1444,12 @@ ownIdea.addEventListener('click', () => showIdea(idea.hidden, true));
 idea.addEventListener('input', checkPlan);
 plans.addEventListener('change', e => {
   showIdea(false);
-  const animated = $('.just-picked', plans);
-  if (animated) animated.classList.remove('just-picked');
-  if (!REDUCED) e.target.closest('label').classList.add('just-picked');
+  // Replay the chosen illustration immediately, skipping its initial delay.
+  const icon = e.target.nextElementSibling;
+  for (const animation of icon.getAnimations({subtree:true})){
+    animation.currentTime = animation.effect.getTiming().delay;
+  }
 });
-plans.addEventListener('animationend', e => e.target.closest('label')?.classList.remove('just-picked'));
 
 /* ───────────────────── PLANNING DRAFT ───────────────────── */
 const planDraftKey = 'ptd_plan_draft';

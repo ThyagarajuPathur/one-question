@@ -22,6 +22,7 @@ body:has(#s4.active) #heartField{opacity:.46}
   font:400 clamp(18px,5.45vw,26px)/1.14 Caprasimo,Georgia,serif;letter-spacing:-.5px;
 }
 #plans svg{width:100%;stroke:#9d2649;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#plans input+svg{overflow:visible}
 #plans .pick{stroke:#bd4567;fill:transparent;transition:fill .2s,transform .35s var(--spring)}
 #plans :checked~.pick{fill:#e93971;stroke:#e93971;transform:rotate(-8deg) scale(1.1)}
 #ownIdea{
@@ -44,17 +45,49 @@ body:has(#s4.active) #heartField{opacity:.46}
 @media(prefers-reduced-motion:no-preference){
   #idea:not([hidden]){animation:unfold .32s var(--ease)}
   @keyframes unfold{from{transform:scaleY(.5);opacity:0}}
-  #plans .bowling-ball,#plans .drive-car{transform-box:fill-box;transform-origin:center}
-  #plans .just-picked .bowling-ball{animation:bowl .54s ease-in-out}
-  #plans .just-picked .drive-car{animation:drive .55s var(--ease)}
-  #plans .just-picked .cafe-steam{animation:steam .56s ease-out}
-  @keyframes bowl{50%{transform:translateX(7px) rotate(27deg)}}
-  @keyframes drive{40%{transform:translateX(4px) rotate(4deg)}75%{transform:translateX(-1px)}}
-  @keyframes steam{50%{transform:translateY(-4px);opacity:.26}}
-}
-.plan-note{
-  margin-top:clamp(8px,1.8svh,18px);text-align:center;transform:rotate(-3deg);
-  font:600 clamp(22px,6.3vw,29px)/1.2 Caveat,cursive;color:var(--petal);
+  /* Each illustration takes a turn, then rests for the rest of the loop. */
+  #plans label:nth-child(2){--delay:1.2s}
+  #plans label:nth-child(3){--delay:2.4s}
+  #s4.active #plans input+svg [class]{
+    animation-duration:4.8s;animation-delay:var(--delay,0s);
+    animation-iteration-count:infinite;animation-timing-function:ease-in-out;
+  }
+  #plans :checked+svg{animation:plan-pop .55s var(--spring)}
+  @keyframes plan-pop{40%{transform:translateY(-3px) scale(1.12)}}
+
+  .drive-sparks{animation-name:flash}
+  @keyframes flash{7%,19%{opacity:.15}12%,24%{opacity:1}}
+
+  .drive-car{transform-origin:31px 50px;animation-name:drive}
+  .drive-notes{transform-origin:31px 14px;animation-name:music}
+  @keyframes drive{
+    6%{transform:translate(-2px,-2px) rotate(-4deg)}
+    13%{transform:translate(3px,1px) rotate(4deg)}
+    19%{transform:translateY(-2px)}
+    25%{transform:none}
+  }
+  @keyframes music{
+    9%{transform:translate(-3px,-4px) rotate(-12deg)}
+    17%{transform:translate(3px,-6px) rotate(10deg)}
+    25%{transform:none}
+  }
+
+  .chat-question{animation-name:ask}
+  .chat-reply{animation-name:reply}
+  .chat-heart{transform-origin:41px 39px;animation-name:chat-beat}
+  @keyframes ask{6%{transform:translateY(-4px)}12%{transform:none}}
+  @keyframes reply{10%,25%{transform:none}17%{transform:translateY(-3px)}}
+  @keyframes chat-beat{
+    10%,25%{transform:none;fill:#fff6ee}
+    17%{transform:scale(1.2);fill:#ff4979}
+  }
+
+  .trail-tree{transform-origin:9px 43px;animation-name:sway}
+  .trail-sun{animation-name:sunrise}
+  .sun-rays{transform-origin:38px 21px;animation-name:shine}
+  @keyframes sway{8%{transform:rotate(8deg)}17%{transform:rotate(-7deg)}25%{transform:none}}
+  @keyframes sunrise{6%{transform:translateY(5px)}16%{transform:translateY(-4px)}25%{transform:none}}
+  @keyframes shine{6%{transform:scale(.8)}16%{transform:scale(1.2) rotate(12deg)}25%{transform:none}}
 }
 .date-ideas .foot{justify-content:space-between;flex-wrap:nowrap;margin-top:clamp(22px,4.5svh,42px)}
 #backWhen{font:800 16px Nunito,sans-serif;background:none;border:0;color:var(--berry);cursor:pointer;padding:12px 6px}
