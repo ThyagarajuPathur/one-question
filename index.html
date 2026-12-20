@@ -140,6 +140,11 @@ body:not(.said-yes) #s2 .card{display:flex;flex-direction:column}
 body:not(.said-yes) .snapshot{display:contents}
 body:not(.said-yes) .print{display:none}
 body:not(.said-yes) .mail{order:-1}
+body:not(.said-yes) #reactNote{transform:rotate(-2deg);max-width:26ch;align-self:center}
+#decline{max-width:38ch;margin:18px auto 0;font:600 clamp(16px,4.4vw,19px)/1.45 Nunito,sans-serif;text-wrap:balance}
+#confirmNo{margin-top:24px;-webkit-tap-highlight-color:transparent}
+#noStatus{margin-top:12px;font-size:14px;color:var(--petal)}
+#confirmNo[hidden]+#noStatus{font:700 25px/1.2 Caveat,cursive;margin-top:24px}
 .said-yes .snapshot{
   position:relative;width:min(77vw,325px);margin:0 auto;
   padding:10px 10px 8px;transform:rotate(-4deg);border-radius:4px;background:#fffdfa;
@@ -187,6 +192,7 @@ h1:focus,#reactNote:focus{outline:none}
 #no:focus-visible{transform:none;transition:none}
 
 /* ---------- chips ---------- */
+#s3 h1{font-size:clamp(30px,10.5vw,64px)}
 /* days carousel — one swipeable row for 22 Dec → 5 Jan, magic carpet on top */
 .days-range{position:relative;display:flex;align-items:center;justify-content:space-between;height:112px;pointer-events:none}
 .range-end{color:var(--petal);font-size:13px;font-weight:800;text-transform:uppercase}
@@ -204,10 +210,11 @@ h1:focus,#reactNote:focus{outline:none}
   background:#f5a62a;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
   animation:glint 1.5s ease-in-out infinite alternate}
 @keyframes glint{from{transform:scale(.5);opacity:.45}to{transform:translateY(-6px) scale(1.1)}}
-.days{--gap:10px;position:relative;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+.days{--gap:10px;position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
   scroll-padding-inline:2px;padding:6px 2px 22px;cursor:grab;scrollbar-width:none;
   mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0%),#000 calc(100% - var(--fade-right,0%)),transparent);
   -webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
+.days-track{display:flex;gap:var(--gap)}
 .days.has-earlier{--fade-left:7%}
 .days.has-later{--fade-right:7%}
 .days::-webkit-scrollbar{display:none}
@@ -248,7 +255,7 @@ h1:focus,#reactNote:focus{outline:none}
 .block{margin-top:32px}
 .foot{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:30px;flex-wrap:wrap}
 #s3 .foot{flex-direction:column;margin:4px 0 0;gap:clamp(6px,1.4svh,13px)}
-#whenHint{font-size:25px;transform:rotate(-3deg);overflow-wrap:anywhere}
+#whenHint{min-height:29px;font-size:25px;transform:rotate(-3deg);overflow-wrap:anywhere}
 #whenHint.is-hint{font-size:clamp(19px,5.7vw,23px);color:#9f4665}
 #flexibleDate{
   min-height:44px;border:1px solid transparent;border-radius:999px;padding:4px 13px;
@@ -372,13 +379,18 @@ h1:focus,#reactNote:focus{outline:none}
         <figcaption class="hand" id="reactNote"></figcaption>
       </figure>
       <div class="row"><button class="btn" id="planIt"></button></div>
+      <div id="decline" hidden>
+        <p>If you don’t feel the same way, the kindest thing you can do for me is say no. I’ll respect your answer.</p>
+        <button type="button" id="confirmNo" class="btn" aria-describedby="noStatus">Say no to confirm</button>
+        <p id="noStatus" role="status">This sends your answer to Raju by email.</p>
+      </div>
     </div>
   </section>
 
   <!-- ============ 3 · THE WHEN ============ -->
   <section class="screen" id="s3">
     <div class="card wide">
-      <h1>When are<br><span class="pen">you free?<svg viewBox="0 0 250 17" aria-hidden="true">
+      <h1>When do I get<br>to <span class="pen">see you?<svg viewBox="0 0 250 17" aria-hidden="true">
         <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
       </svg></span></h1>
 
@@ -433,11 +445,13 @@ h1:focus,#reactNote:focus{outline:none}
           </span>
           <span class="range-end">5 Jan</span>
         </div>
-        <div class="days" id="days" role="group" tabindex="0" aria-label="Day — swipe or scroll through 22 December to 5 January"></div>
+        <div class="days" id="days" role="group" tabindex="0" aria-label="Day — swipe or scroll through 22 December to 5 January">
+          <div class="days-track"></div>
+        </div>
       </div>
 
       <div class="foot">
-        <span class="hint is-hint" id="whenHint" aria-live="polite">Swipe for more dates</span>
+        <span class="hint is-hint" id="whenHint" aria-live="polite"></span>
         <button id="flexibleDate" type="button" aria-pressed="false">Let’s figure it out together</button>
         <button class="btn" id="toActs" disabled>Next →</button>
       </div>
@@ -919,6 +933,7 @@ const state = { answer:'', dates:new Set(), flexibleDate:false, phone:'' };
 
 function go(id){
   if (id === current) return;
+  if (current === 's2') stopReactionMusic();
   const from = $('#'+current), to = $('#'+id);
   from.classList.add('leaving'); from.classList.remove('active');
   setTimeout(() => from.classList.remove('leaving'), 700);
@@ -990,7 +1005,7 @@ noBtn.addEventListener('click', e => {
 
 const REACTIONS = {
   yes: { title:'', note:'Finally…', cta:"Let's plan it 💗" },
-  no: { title:'Of course, Pinky.', note:'Thanks for hearing me out. I hope you have a lovely day. 💗' }
+  no: { title:'Pinky,', note:'You’re the best thing that’s ever happened to me.' }
 };
 
 // Load the boarding pass clip only when she opens it.
@@ -1023,6 +1038,7 @@ function renderReaction(answer){
   $('#reactTitle').textContent = r.title;
   $('#reactTitle').hidden = !r.title;
   $('#reactNote').textContent = r.note;
+  $('#decline').hidden = answer !== 'no';
   const planIt = $('#planIt');
   planIt.parentElement.hidden = !r.cta;
   if (r.cta){
@@ -1032,6 +1048,48 @@ function renderReaction(answer){
   }
 }
 renderReaction('yes');
+
+// Unlock audio during the Yes tap, but wait for the GIF before playing it.
+let stopReactionMusic = () => {};
+async function prepareReactionMusic(photo){
+  if (!window.AudioContext) return;
+  const context = new AudioContext();
+  const gain = context.createGain();
+  gain.gain.value = .48;
+  gain.connect(context.destination);
+  const syncVisibility = () => {
+    if (document.hidden) context.suspend().catch(() => {});
+    else context.resume().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', syncVisibility);
+  stopReactionMusic = () => {
+    document.removeEventListener('visibilitychange', syncVisibility);
+    stopReactionMusic = () => {};
+    gain.gain.setValueAtTime(gain.gain.value, context.currentTime);
+    gain.gain.linearRampToValueAtTime(0, context.currentTime + .18);
+    setTimeout(() => context.close().catch(() => {}), 200);
+  };
+
+  try {
+    const ready = new Promise((resolve, reject) => {
+      photo.addEventListener('load', resolve, {once:true});
+      photo.addEventListener('error', reject, {once:true});
+    });
+    const audio = fetch('assets/speechless.mp3')
+      .then(response => response.arrayBuffer())
+      .then(bytes => context.decodeAudioData(bytes));
+    const [buffer] = await Promise.all([audio, ready, context.resume()]);
+    if (current !== 's2') return;
+    const track = context.createBufferSource();
+    track.buffer = buffer;
+    track.loop = true;
+    track.connect(gain);
+    track.start();
+  } catch {
+    // The invitation still works if audio is unavailable.
+    stopReactionMusic();
+  }
+}
 
 function accept(answer){
   if (state.answer) return;
@@ -1045,6 +1103,7 @@ function accept(answer){
   }
   // Fetch during the celebration, then start the GIF when the photo appears.
   const photo = $('.print img');
+  prepareReactionMusic(photo).catch(() => {});
   const preload = document.createElement('link');
   preload.rel = 'preload';
   preload.as = 'image';
@@ -1090,6 +1149,7 @@ const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pr
    past are shown disabled so the window itself never shifts). Several can be
    picked at once; tapping a picked day again unticks it. */
 const daysEl = $('#days'), flexibleDate = $('#flexibleDate');
+const daysTrack = $('.days-track', daysEl);
 const dateRing = `<svg class="date-ring" aria-hidden="true" viewBox="0 0 60 56" preserveAspectRatio="none">` +
   `<path pathLength="1" d="M47 11C32 1 6 10 4 30C2 49 22 57 40 50C58 44 62 19 47 8C34 -2 10 5 6 25"/></svg>`;
 const DATE_NOTE = { '12-25':'🎄 christmas', '01-01':'✨ new year' };
@@ -1106,11 +1166,11 @@ for (const d = new Date(WIN.start); d <= WIN.end; d.setDate(d.getDate() + 1)){
   b.setAttribute('aria-pressed','false');
   b.disabled = v < todayIso;
   b.addEventListener('click', () => toggleDate(b));
-  daysEl.appendChild(b);
+  daysTrack.appendChild(b);
 }
 const dayChips = $$('.chip.day', daysEl);
 const availableDays = dayChips.filter(chip => !chip.disabled);
-const whenHint = $('#whenHint'), swipeHint = whenHint.textContent;
+const whenHint = $('#whenHint');
 let positionedDays = false;
 
 function positionDaysAtStart(){
@@ -1205,7 +1265,7 @@ function syncDaysCarousel(){
   if (daysEl.classList.contains('looping')) return;
   daysEl.classList.toggle('has-earlier', daysEl.scrollLeft > 1);
   daysEl.classList.toggle('has-later', daysEl.scrollLeft + daysEl.clientWidth < daysEl.scrollWidth - 1);
-  if (!state.dates.size && !state.flexibleDate) updateSwipeHint();
+  if (!state.dates.size && !state.flexibleDate) updateDateHint();
 }
 daysEl.addEventListener('scroll', syncDaysCarousel, { passive:true });
 new ResizeObserver(syncDaysCarousel).observe(daysEl);
@@ -1215,27 +1275,48 @@ const dayLoop = (() => {
   const visible = 5;
   if (REDUCED || availableDays.length <= visible) return { pause(){}, resume(){} };
   daysEl.classList.add('looping');
-  let frame, timer, last, left, step, start, end;
+  let glide, timer;
   let touching = false, hovering = false;
+
+  const translate = x => `translate3d(${x}px,0,0)`;
+  function position(){
+    const transform = getComputedStyle(daysTrack).transform;
+    return daysEl.scrollLeft - (transform === 'none' ? 0 : new DOMMatrix(transform).m41);
+  }
 
   function pause(){
     clearTimeout(timer);
-    cancelAnimationFrame(frame);
-    frame = 0;
+    if (!glide) return;
+    // Hand the visible position back to native scrolling without rounding the tap target.
+    const left = position();
+    glide.cancel();
+    glide = null;
+    daysEl.scrollLeft = left;
+    daysTrack.style.transform = translate(daysEl.scrollLeft - left);
   }
 
-  function advance(now){
-    // One day every four seconds, independent of display refresh rate.
-    left += step * Math.min(now - last, 64) / 4000;
-    last = now;
+  function advance(left = position()){
+    const chips = $$('.day:enabled', daysTrack);
+    const origin = daysTrack.getBoundingClientRect().left;
+    const start = chips[0].getBoundingClientRect().left - origin;
+    const end = chips.at(-visible).getBoundingClientRect().left - origin;
+    const step = (end - start) / (chips.length - visible);
     if (left >= end){
-      // Move only offscreen dates. The same five stay under the viewport.
-      const chips = $$('.day:enabled', daysEl);
-      daysEl.append(...chips.slice(0, -visible));
-      left = start + (left - end);
+      // Recycle only offscreen dates, keeping the same five in view.
+      daysTrack.append(...chips.slice(0, -visible));
+      left = start;
     }
-    daysEl.scrollLeft = left;
-    frame = requestAnimationFrame(advance);
+    // Keep the native offset at zero while gliding. Otherwise the browser can
+    // clamp it as the translated content reaches the end, nudging dates back.
+    daysEl.scrollLeft = 0;
+    glide = daysTrack.animate([
+      {transform:translate(-left)},
+      {transform:translate(-end)}
+    ], {duration:4000 * (end - left) / step, fill:'forwards'});
+    glide.onfinish = () => {
+      glide.cancel();
+      advance(end);
+    };
   }
 
   function resume(){
@@ -1243,17 +1324,7 @@ const dayLoop = (() => {
     if (current !== 's3' || document.hidden || touching || hovering ||
         state.dates.size || state.flexibleDate || daysEl.matches(':focus-visible') ||
         daysEl.querySelector(':focus-visible')) return;
-    timer = setTimeout(() => {
-      // Measure the buttons, since holiday labels can extend beyond the last one.
-      const chips = $$('.day:enabled', daysEl);
-      const origin = daysEl.firstElementChild.offsetLeft;
-      start = chips[0].offsetLeft - origin;
-      end = chips.at(-visible).offsetLeft - origin;
-      step = (end - start) / (chips.length - visible);
-      left = Math.min(daysEl.scrollLeft, end);
-      last = performance.now();
-      frame = requestAnimationFrame(advance);
-    }, 1500);
+    timer = setTimeout(advance, 1500);
   }
 
   daysEl.addEventListener('pointerenter', e => {
@@ -1271,7 +1342,7 @@ const dayLoop = (() => {
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
   daysEl.addEventListener('wheel', resume, {passive:true});
-  daysEl.addEventListener('scroll', () => { if (!frame) resume(); }, {passive:true});
+  daysEl.addEventListener('scroll', () => { if (!glide) resume(); }, {passive:true});
   daysEl.addEventListener('focusin', pause);
   daysEl.addEventListener('focusout', () => queueMicrotask(resume));
   document.addEventListener('visibilitychange', resume);
@@ -1319,15 +1390,15 @@ flexibleDate.addEventListener('click', () => {
   savePlanDraft();
 });
 
-function updateSwipeHint(){
+function updateDateHint(){
   if (daysEl.classList.contains('looping')){
-    if (whenHint.textContent !== swipeHint) whenHint.textContent = swipeHint;
+    whenHint.textContent = '';
     return;
   }
   const first = availableDays[0], last = availableDays.at(-1);
   const left = daysEl.scrollLeft, right = left + daysEl.clientWidth;
   const moreDates = availableDays.length > 1 && (first.offsetLeft < left - 2 || last.offsetLeft + last.offsetWidth > right + 2);
-  const hint = moreDates ? swipeHint : 'Tap a date';
+  const hint = moreDates ? '' : 'Tap a date';
   if (whenHint.textContent !== hint) whenHint.textContent = hint;
 }
 
@@ -1341,7 +1412,7 @@ function checkWhen(){
   if (state.flexibleDate) whenHint.textContent = 'We’ll pick a day later';
   else if (days.length === 1) whenHint.textContent = shortDate(days[0]);
   else if (days.length) whenHint.textContent = `${days.length} days · ${days.slice(0, 2).map(shortDate).join(', ')}${days.length > 2 ? '…' : ''}`;
-  else updateSwipeHint();
+  else updateDateHint();
 }
 
 function selectedWhen(format = prettyDate){
@@ -1534,8 +1605,27 @@ const store = {
 const pending = new Map();
 let currentDelivery;
 const retryDelivery = $('#retryDelivery');
+const confirmNo = $('#confirmNo');
+
+confirmNo.addEventListener('click', () => {
+  if (current !== 's2' || state.answer !== 'no' || confirmNo.disabled) return;
+  if (currentDelivery) sendPending(currentDelivery);
+  else deliver({ answer:'no' });
+});
 
 function showDelivery(status, message){
+  if (state.answer === 'no'){
+    confirmNo.disabled = status !== 'failed';
+    confirmNo.hidden = status === 'confirmed';
+    confirmNo.textContent = status === 'failed' ? 'Try again' : 'Say no to confirm';
+    $('#noStatus').textContent = {
+      sending:'Sending your answer…',
+      failed:'I couldn’t confirm delivery. You can try again.',
+      confirmed:'Thank you for being honest with me. ♡',
+      screenshot:'Email is unavailable. Your answer hasn’t been sent.'
+    }[status];
+    return;
+  }
   $('#deliveryStatus').dataset.state = status;
   $('#delivery').textContent = message;
   retryDelivery.hidden = status !== 'failed';
@@ -1555,7 +1645,9 @@ function deliver(plan){
   }
   const body = {
     access_key: ACCESS_KEY,
-    subject: `💗 SHE SAID YES${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
+    subject: plan.answer === 'no'
+      ? `${HER_NAME || 'Pinky'} said no`
+      : `💗 SHE SAID YES${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
     from_name: 'Pick The Date',
     ...(HER_NAME ? { name: HER_NAME } : {}),
     ...plan
@@ -1608,6 +1700,10 @@ async function sendPending(key){
 }
 
 function confirmDelivery(){
+  if (state.answer === 'no'){
+    showDelivery('confirmed');
+    return;
+  }
   $('#passTitle').textContent = "It's official.";
   showDelivery('confirmed', 'I’ve been waiting to take you out. ♡');
   Hearts.burst(34);
