@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffd5dd">
 <title>One Question</title>
-<meta name="description" content="There are two buttons. Only one of them works.">
+<meta name="description" content="A little invitation for Pinky.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,12 +51,21 @@ body{
   }
 }
 
-/* Keep the centre quiet so the floating hearts stay clear of the lettering. */
-#bg,#scrim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#bg{display:block;transition:opacity 1s var(--ease)}
-body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transparent 25%,#0005 52%,#000 90%)}
+/* Fade the edges of the empty area behind the active screen's content. */
+#heartField,#bg,#scrim,.fallback-hearts{position:fixed;inset:0;pointer-events:none}
+#heartField{
+  --quiet-left:0px;--quiet-right:0px;--quiet-top:20vh;--quiet-bottom:20vh;
+  mask-image:linear-gradient(to right,#000 calc(var(--quiet-left) - 26px),transparent var(--quiet-left)),
+    linear-gradient(to left,#000 calc(var(--quiet-right) - 26px),transparent var(--quiet-right)),
+    linear-gradient(to bottom,#000 calc(var(--quiet-top) - 26px),transparent var(--quiet-top)),
+    linear-gradient(to top,#000 calc(var(--quiet-bottom) - 26px),transparent var(--quiet-bottom));
+  transition:opacity 1s var(--ease);
+}
+.celebrating #heartField{mask-image:none}
+body.answered #heartField{opacity:.9}
+#bg{display:block;width:100%;height:100%}
 #scrim{background:radial-gradient(ellipse closest-side,#ffefe9 26%,transparent 95%);transition:opacity .5s}
-.fallback-hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.fallback-hearts{overflow:hidden}
 .fallback-hearts span{position:absolute;color:#ff79ae;line-height:1;transition:color 5s ease-in-out}
 .said-yes .fallback-hearts span:nth-child(2){color:#78baff}
 
@@ -125,13 +134,6 @@ body.answered #bg{opacity:.9;mask-image:radial-gradient(ellipse 57% 44%,transpar
 h1{font:400 clamp(32px,12vw,64px)/.99 Caprasimo,Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
 .mail{width:clamp(110px,min(40vw,23svh),190px);display:block;margin:0 auto 22px;transform:rotate(-9deg)}
 #reactTitle{font-size:clamp(34px,11vw,64px)}
-#reactTitle .soft{position:relative;display:block;width:fit-content;margin:auto}
-#reactTitle .soft::before,#reactTitle .soft::after{
-  content:"";position:absolute;top:55%;left:-36px;
-  width:21px;height:3px;background:#ed5b85;border-radius:99px;
-  box-shadow:4px -10px #ed5b85;transform:rotate(15deg)
-}
-#reactTitle .soft::after{left:calc(100% + 15px);transform:rotate(-15deg);box-shadow:-4px -10px #ed5b85}
 #reactNote{margin:13px 0 4px;transform:rotate(-4deg);font-size:clamp(26px,7.4vw,34px)}
 /* Keep the envelope above the heading for the alternate response. */
 body:not(.said-yes) #s2 .card{display:flex;flex-direction:column}
@@ -167,39 +169,33 @@ body:not(.said-yes) .mail{order:-1}
 }
 :focus-visible{outline:3px solid var(--berry);outline-offset:3px}
 h1:focus,#reactNote:focus{outline:none}
-#days,#sky{-webkit-tap-highlight-color:transparent}
+#yes,#no,#days{-webkit-tap-highlight-color:transparent}
 
 .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:30px}
-#noSlot{display:inline-block;width:96px;height:52px}
+#noSlot{display:grid;place-items:center;width:96px;height:52px}
 
 #no{
-  position:fixed;z-index:60;
+  position:relative;z-index:1;
   font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;
   color:var(--berry);background:#fff4efba;
   border:1px solid #9c123e70;border-radius:999px;
   padding:.78em 1.7em;cursor:pointer;white-space:nowrap;
-  min-width:89px;
-  transition:left .42s var(--spring), top .42s var(--spring), transform .42s var(--spring), opacity .4s var(--ease);
-  opacity:0;pointer-events:none;
+  min-width:89px;min-height:44px;touch-action:manipulation;
+  transform:translate(var(--no-x,0px),var(--no-y,0px)) rotate(var(--tilt,0deg));
+  transition:transform .32s var(--ease);
 }
-#no.live{opacity:1;pointer-events:auto}
-#no.fled{transform:rotate(var(--tilt,0deg)) scale(var(--shrink,1))}
-#no.surrender{background:linear-gradient(170deg,#FFD9E9,#FFB9D6);border-color:transparent}
+#no:focus-visible{transform:none;transition:none}
 
 /* ---------- chips ---------- */
 /* days carousel — one swipeable row for 22 Dec → 5 Jan, magic carpet on top */
-.days-range{position:relative;height:154px;pointer-events:none}
-.range-end{position:absolute;top:17px;left:3px;color:var(--petal);font-size:13px;font-weight:800;text-transform:uppercase}
-.range-end:last-child{left:auto;right:3px}
-.days-lane{display:block;position:absolute;inset:0}
-.lane-moon,.lane-cloud{position:absolute;left:50%;transform:translateX(-50%)}
-.lane-moon{top:0;width:52px;filter:drop-shadow(0 3px 7px #ffbc5459)}
-.lane-cloud{width:min(18%,86px);top:16px;filter:drop-shadow(0 3px 4px #a8588526);
+.days-range{position:relative;display:flex;align-items:center;justify-content:space-between;height:112px;pointer-events:none}
+.range-end{color:var(--petal);font-size:13px;font-weight:800;text-transform:uppercase}
+.days-lane{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:5%}
+.lane-cloud{width:min(15%,82px);filter:drop-shadow(0 3px 4px #a8588526);
   animation:cloudDrift 7s ease-in-out infinite alternate}
-.cloud-a{left:35%}
-.cloud-b{left:65%;top:9px;animation-delay:-4s}
+.cloud-b{order:2;margin-bottom:14px;animation-delay:-4s}
 @keyframes cloudDrift{from{translate:-5px 0}to{translate:5px -3px}}
-.carpet{position:absolute;left:0;bottom:0;width:min(158px,23%);aspect-ratio:2;will-change:transform}
+.carpet{position:relative;width:min(158px,25%);aspect-ratio:2;order:1}
 .carpet svg,.carpet canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 .carpet svg{height:68%;top:16%}
 .carpet::before{content:"";position:absolute;bottom:0;left:18%;width:64%;height:9%;
@@ -207,14 +203,13 @@ h1:focus,#reactNote:focus{outline:none}
 .carpet::after{content:"";position:absolute;top:4%;left:2%;width:8%;aspect-ratio:1;
   background:#f5a62a;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
   animation:glint 1.5s ease-in-out infinite alternate}
-.carpet.reverse::after{left:91%}
 @keyframes glint{from{transform:scale(.5);opacity:.45}to{transform:translateY(-6px) scale(1.1)}}
-.days{--gap:10px;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+.days{--gap:10px;position:relative;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
   scroll-padding-inline:2px;padding:6px 2px 22px;cursor:grab;scrollbar-width:none;
   mask-image:linear-gradient(to right,transparent,#000 var(--fade-left,0%),#000 calc(100% - var(--fade-right,0%)),transparent);
   -webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
-.days.has-earlier{--fade-left:16%}
-.days.has-later{--fade-right:16%}
+.days.has-earlier{--fade-left:7%}
+.days.has-later{--fade-right:7%}
 .days::-webkit-scrollbar{display:none}
 .days.dragging{cursor:grabbing;scroll-snap-type:none}
 .chip.day{
@@ -251,25 +246,43 @@ h1:focus,#reactNote:focus{outline:none}
 .chip:disabled{opacity:.38;pointer-events:none}
 .block{margin-top:32px}
 .foot{display:flex;gap:16px;align-items:center;justify-content:center;margin-top:30px;flex-wrap:wrap}
-#s3 .foot{flex-direction:column;margin:6px 0 0;gap:24px}
-#whenHint{font-size:26px;transform:rotate(-3deg);overflow-wrap:anywhere}
+#s3 .foot{flex-direction:column;margin:4px 0 0;gap:clamp(6px,1.4svh,13px)}
+#whenHint{font-size:25px;transform:rotate(-3deg);overflow-wrap:anywhere}
+#whenHint.is-hint{font-size:clamp(19px,5.7vw,23px);color:#9f4665}
+#flexibleDate{
+  min-height:44px;border:1px solid transparent;border-radius:999px;padding:4px 13px;
+  background:none;color:var(--berry);cursor:pointer;font:700 clamp(21px,6vw,25px)/1.2 Caveat,cursive;
+  text-decoration:underline;text-decoration-color:#d56b91;text-underline-offset:4px;
+}
+#flexibleDate.on{border-color:#c9567f;background:#ffcfdf9e;text-decoration:none}
 #s3 .foot .btn{padding-inline:33px}
 
 #s5 h1{font-size:clamp(30px,11.2vw,62px)}
 .salutation{margin-bottom:17px;font-size:clamp(30px,8.2vw,40px)}
+.number-note{
+  margin:clamp(18px,3.3svh,28px) 0 0;color:var(--petal);
+  font:600 clamp(22px,6vw,29px)/1.12 Caveat,cursive;
+}
+.date-summary{
+  display:grid;gap:6px;width:min(360px,100%);margin:clamp(12px,2.8svh,24px) auto 0;
+  padding:10px 12px;border-block:1px dashed #bc608866;text-align:left;
+  font-size:clamp(13px,3.6vw,15px);line-height:1.3;
+}
+.date-summary div{display:grid;grid-template-columns:3.1em minmax(0,1fr);gap:4px}
+.date-summary dt{font-weight:800;color:var(--petal)}
+.date-summary dd{font-weight:700;overflow-wrap:anywhere}
 .number{
-  display:flex;align-items:center;gap:15px;width:min(380px,94%);margin:50px auto 0;
+  display:flex;align-items:center;gap:15px;width:min(380px,94%);margin:clamp(12px,3.1svh,25px) auto 0;
   padding:12px 0;border-bottom:2px solid #bf4569;
 }
 .number strong{font:800 20px Nunito,sans-serif;padding-right:15px;border-right:1px solid #be416f70}
 .number:focus-within{border-color:var(--berry);box-shadow:0 2px #ff97b2}
-#phone,textarea{font:inherit;color:var(--berry);width:100%;min-width:0}
+#phone{font:inherit;color:var(--berry);width:100%;min-width:0}
 #phone{outline:none;background:none;border:none;font-size:20px;font-weight:800}
 #phone::placeholder{font-size:clamp(16px,4.6vw,18px);font-weight:600}
-textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 15px;resize:vertical;line-height:1.5}
 ::placeholder{color:#a15170;opacity:1}
 .err{font:700 16px Nunito,sans-serif;color:#a00c35;margin-top:9px}
-#s5 .foot{margin-top:36px}
+#s5 .foot{margin-top:clamp(18px,4svh,32px)}
 
 /* ---------- receipt ---------- */
 .setup{margin-top:18px;font-size:13px;background:#FFF4D6;border:1px solid #F0CE7A;color:#6B4B00;border-radius:14px;padding:11px 14px;text-align:left;display:none}
@@ -283,18 +296,14 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
   .days{--gap:6px}
   .chip.day{min-height:100px}
   .chip .mon{font-size:12px}
-  .days-range{height:123px}
-  .days-range .range-end{font-size:11px;top:12px}
+  .days-range{height:90px}
+  .range-end{font-size:11px}
   .carpet{width:min(108px,27%)}
-  .lane-moon{width:40px}
-  .lane-cloud{width:16%;top:16px}
-  .cloud-a{left:31%}
-  .cloud-b{left:69%;top:11px}
 }
 @media (max-height:620px){
   .block{margin-top:18px}
-  .days-range{height:96px}
-  #s3 .foot{gap:12px;margin-top:0}
+  .days-range{height:78px}
+  #s3 .foot{margin-top:0}
   .chip.day{min-height:92px;gap:8px}
   .mail{width:110px;margin-bottom:14px}
 }
@@ -304,11 +313,12 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
   .carpet svg,.carpet::after,.lane-cloud{animation:none}
 }
 </style>
-<link rel="stylesheet" href="journey.css?v=15">
+<link rel="stylesheet" href="journey.css?v=20">
+<script src="boarding-pass.js?v=2" defer></script>
 </head>
 <body>
 
-<canvas id="bg" aria-hidden="true"></canvas>
+<div id="heartField" aria-hidden="true"><canvas id="bg"></canvas></div>
 <div id="scrim" aria-hidden="true"></div>
 <div id="heartbeat" aria-hidden="true">
   <svg viewBox="0 0 100 90" fill="none">
@@ -334,13 +344,12 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       </svg></span></h1>
       <div class="row">
         <button class="btn" id="yes">Yes <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-3 12 5 18-3 27 5 21 12Z"/></svg></button>
-        <span id="noSlot" aria-hidden="true"></span>
+        <span id="noSlot"><button type="button" id="no">No</button></span>
       </div>
     </div>
   </section>
   <section class="screen" id="s2">
     <div class="card">
-      <p class="eyebrow" id="reactPre" hidden></p>
       <h1 id="reactTitle"></h1>
       <figure class="snapshot">
         <div class="print">
@@ -375,26 +384,16 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       <div class="block">
         <div class="days-range" aria-hidden="true">
           <span class="range-end">22 Dec</span>
-          <span class="days-lane" id="daysLane">
-            <svg class="lane-moon" viewBox="0 0 54 48">
+          <span class="days-lane">
+            <svg class="lane-cloud" viewBox="0 0 84 38">
               <defs>
-                <linearGradient id="moonlight" x2=".3" y2="1">
-                  <stop stop-color="#fff6b4"/><stop offset="1" stop-color="#ffb539"/>
-                </linearGradient>
                 <linearGradient id="mist" x2="0" y2="1">
                   <stop stop-color="#fff"/><stop offset="1" stop-color="#f3e3f6"/>
                 </linearGradient>
-                <path id="cloud" d="M12 34C-3 34 0 14 16 17C19 -3 46 -4 52 13C62 8 70 13 72 21C86 20 85 34 74 34Z"/>
-                <path id="twinkle" d="M0 -6Q1 -1 5 0Q1 1 0 6Q-1 1 -5 0Q-1 -1 0 -6"/>
               </defs>
-              <path d="M26 4A20 20 0 1 0 46 29A17 17 0 0 1 26 4Z" fill="url(#moonlight)" stroke="#e89336" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M11 22Q12 13 19 10" stroke="white" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-              <use href="#twinkle" x="36" y="13" fill="#ed8e34"/>
-              <use href="#twinkle" transform="translate(47 6) scale(.55)" fill="#df4083"/>
-              <circle cx="43" cy="21" r="1.7" fill="#ffb739"/>
+              <path id="cloud" d="M12 34C-3 34 0 14 16 17C19 -3 46 -4 52 13C62 8 70 13 72 21C86 20 85 34 74 34Z" fill="url(#mist)" stroke="white"/>
             </svg>
-            <svg class="lane-cloud cloud-a" viewBox="0 0 84 38"><use href="#cloud" fill="url(#mist)" stroke="white"/></svg>
-            <svg class="lane-cloud cloud-b" viewBox="0 0 84 38"><use href="#cloud" fill="url(#mist)" stroke="white" transform="translate(84 0) scale(-1 1)"/></svg>
+            <svg class="lane-cloud cloud-b" viewBox="0 0 84 38"><use href="#cloud" transform="translate(84 0) scale(-1 1)"/></svg>
             <span class="carpet" id="magicCarpet">
               <svg id="carpetRug" xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 256 128" preserveAspectRatio="none">
                 <defs>
@@ -437,7 +436,8 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       </div>
 
       <div class="foot">
-        <span class="hint" id="whenHint" aria-live="polite">pick one or more days</span>
+        <span class="hint is-hint" id="whenHint" aria-live="polite">Swipe for more dates</span>
+        <button id="flexibleDate" type="button" aria-pressed="false">Let’s figure it out together</button>
         <button class="btn" id="toActs" disabled>Next →</button>
       </div>
     </div>
@@ -445,29 +445,73 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
 
   <!-- ============ 4 · THE WHAT ============ -->
   <section class="screen" id="s4">
-    <div class="journey">
-      <h1>Where should our carpet take us?</h1>
-      <div id="sky" tabindex="0" role="region" aria-label="Destination islands" aria-roledescription="carousel">
-        <div id="world" aria-hidden="true"></div>
-        <div id="airship" aria-hidden="true"><svg viewBox="0 0 256 128"><use href="#rugPattern"/></svg></div>
-        <!-- Lucide chevron-left, ISC -->
-        <button id="prevIsland" aria-label="Previous island" title="Previous island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <button id="nextIsland" aria-label="Next island" title="Next island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <div class="date-ideas">
+      <p class="hand">Pinky,</p>
+      <h1 id="planTitle">How about…</h1>
+      <div id="plans" role="radiogroup" aria-labelledby="planTitle">
+        <label>
+          <input type="radio" name="plan" value="Bowling and dessert">
+          <svg viewBox="0 0 62 62" aria-hidden="true">
+            <g transform="rotate(13 40 31)">
+              <path d="M35 52C26 35 39 30 35 18C30 2 49 2 44 18C40 30 54 35 45 52Z" fill="#fff8ea"/>
+              <path d="M36 20H43M36 24H43" stroke="#d23e69" stroke-width="2.8"/>
+            </g>
+            <g class="bowling-ball">
+              <circle cx="21" cy="39" r="15" fill="#fa9bb0"/>
+              <path d="M17 31l-1 1M23 30l1 1M21 36l-1 1" stroke-width="3.5"/>
+              <path d="M11 40Q12 46 18 49" stroke="#fff1ed" stroke-width="2.5"/>
+            </g>
+            <path d="M15 16l-5-4M23 14l1-7M11 22l-6-1M7 54h45"/>
+          </svg>
+          <span><strong>A friendly bet</strong>Two games of bowling. Whoever loses buys dessert.</span>
+          <svg class="pick" viewBox="0 0 32 32" aria-hidden="true">
+            <path id="planHeart" d="M16 28C8 21 3 18 3 11C3 3 12 2 16 9C21 1 30 4 29 12C28 18 21 23 16 28Z"/>
+          </svg>
+        </label>
+        <label>
+          <input type="radio" name="plan" value="A long drive to a destination of your choice">
+          <svg viewBox="0 0 62 62" aria-hidden="true">
+            <g class="drive-car">
+              <path d="M10 43L15 28Q16 24 21 24H41Q45 24 47 28L52 43" fill="#fff5e9"/>
+              <path d="M14 47V53Q14 57 19 56L21 55V47M41 47V54Q43 58 48 55V47" fill="#b25173"/>
+              <path d="M12 35L50 35Q56 36 56 42V50H6V42Q6 36 12 35Z" fill="#ff9fb4"/>
+              <path d="M25 45H37M12 34L7 31M50 34L55 31" />
+              <circle cx="15" cy="42" r="3.5" fill="#ffea9b"/><circle cx="47" cy="42" r="3.5" fill="#ffea9b"/>
+            </g>
+            <path d="M24 14V6L37 3V12" stroke-width="2.5"/>
+            <ellipse cx="21" cy="15" rx="3.4" ry="2.6" fill="#f16e93"/><ellipse cx="34" cy="13" rx="3.4" ry="2.6" fill="#f16e93"/>
+            <path d="M49 10V18M45 14H53M9 16V21M6.5 18.5H11.5"/>
+          </svg>
+          <span><strong>The long way there</strong>You pick the destination. I’ll drive. We’ll figure out the rest.</span>
+          <svg class="pick" viewBox="0 0 32 32" aria-hidden="true"><use href="#planHeart"/></svg>
+        </label>
+        <label>
+          <input type="radio" name="plan" value="Just us — a quiet café and a long walk">
+          <svg viewBox="0 0 62 62" aria-hidden="true">
+            <path class="cafe-steam" d="M17 17C9 12 23 9 16 5M28 16C19 10 33 9 27 2M38 17C31 13 44 10 38 6" stroke="#cf5477"/>
+            <path d="M45 27Q60 21 57 34Q55 42 41 41L42 36Q54 36 52 31Q51 29 45 32Z" fill="#fff6ee"/>
+            <path d="M8 23H46Q46 49 32 49H22Q8 49 8 23Z" fill="#ffbdca"/>
+            <ellipse cx="27" cy="23" rx="19" ry="3.5" fill="#cd8456"/>
+            <path d="M27 43C10 33 24 27 27 34C31 27 44 33 27 43Z" fill="#fff6ee"/>
+            <path d="M3 49H55Q51 55 40 55H17Q8 55 3 49Z" fill="#fff6ee"/>
+          </svg>
+          <span><strong>Just us</strong>A quiet little café, a long walk, and nowhere else to be.</span>
+          <svg class="pick" viewBox="0 0 32 32" aria-hidden="true"><use href="#planHeart"/></svg>
+        </label>
       </div>
-      <div class="choices">
-        <h2 id="islandTitle" aria-live="polite"></h2>
-        <div id="plans" role="group" aria-labelledby="islandTitle"></div>
-        <div class="alternatives">
-          <button id="surprise" aria-pressed="false">Surprise me</button>
-          <button id="ownIdea" aria-expanded="false" aria-controls="idea">I have something in mind</button>
-        </div>
-        <textarea id="idea" hidden maxlength="200" rows="2" placeholder="My perfect date would be..." aria-label="Your date idea"></textarea>
-        <div id="itinerary" role="group" aria-label="Our itinerary" aria-live="polite" hidden></div>
+      <button id="ownIdea" type="button" aria-expanded="false" aria-controls="idea">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 15 16 3Q18 1 21 4Q23 6 21 8L9 20 2 22ZM14 5l5 5M4 15l5 5M13 22h9"/>
+        </svg>
+        I have something in mind…
+      </button>
+      <textarea id="idea" hidden rows="2" maxlength="200" aria-label="Your date idea"
+                placeholder="Tell me what you’d love to do…"></textarea>
+      <p class="plan-note">Honestly, anywhere with you.</p>
+      <div class="foot">
+        <button id="backWhen">← Back</button>
+        <button class="btn" id="toPhone" disabled>I’d love that <span aria-hidden="true">♥</span></button>
       </div>
-    </div>
-    <div class="foot">
-      <button class="btn ghost" id="backWhen">&larr; Back</button>
-      <button class="btn" id="toPhone" disabled>Next &rarr;</button>
     </div>
   </section>
 
@@ -478,6 +522,11 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       <h1>Can I get<br><span class="pen">your number?<svg viewBox="0 0 250 17" aria-hidden="true">
         <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
       </svg></span></h1>
+      <p class="number-note">So I can make this date happen.</p>
+      <dl class="date-summary">
+        <div><dt>When</dt><dd id="summaryWhen"></dd></div>
+        <div><dt>Plan</dt><dd id="summaryPlan"></dd></div>
+      </dl>
       <label class="number">
         <strong>+91</strong>
         <input type="tel" id="phone" inputmode="tel" autocomplete="tel-national" required
@@ -486,7 +535,7 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       <p class="err" id="phoneErr" role="alert" hidden></p>
       <div class="foot">
         <button class="btn ghost" id="backWhat">← Back</button>
-        <button class="btn" id="send" disabled>Lock it in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-3 12 5 18-3 27 5 21 12Z"/></svg></button>
+        <button class="btn" id="send" disabled>It’s a date <span aria-hidden="true">♥</span></button>
       </div>
     </div>
   </section>
@@ -497,12 +546,20 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
       <h1 class="pen"><span id="passTitle">Our date</span><svg viewBox="0 0 250 17" aria-hidden="true">
         <path class="underline" pathLength="1" d="M3 13Q75 -2 242 7 Q176 7 93 15" fill="none" stroke="#ee5281" stroke-linecap="round" stroke-width="3"/>
       </svg></h1>
+      <div class="delivery-message" id="deliveryStatus">
+        <p id="delivery" role="status"></p>
+        <button id="retryDelivery" type="button" class="btn" hidden>Try again</button>
+      </div>
       <article id="boardingPass" aria-label="Your boarding pass">
         <header><span>Magic Carpet Airways</span><svg viewBox="0 0 256 128" aria-hidden="true"><use href="#rugPattern"/></svg></header>
         <div class="ticket-main">
           <h2>Boarding pass for two</h2>
           <p class="hand" id="passengers"></p>
-          <dl id="receipt"></dl>
+          <dl id="receipt">
+            <dt>When</dt><dd id="passWhen"></dd>
+            <dt>Our itinerary</dt><dd id="passPlan"></dd>
+            <dt>Contact</dt><dd id="passContact"></dd>
+          </dl>
         </div>
         <footer><span>Seats <strong>01A + 01B</strong></span><span>Gate <strong>Forever</strong></span><i aria-hidden="true"></i></footer>
         <a id="memoryLink" href="assets/how-i-felt.mp4" aria-haspopup="dialog" target="_blank" rel="noopener">
@@ -510,25 +567,37 @@ textarea{border:var(--rim);border-radius:16px;background:#fff8f4ce;padding:14px 
           <span>Me, every time I see you</span>
         </a>
       </article>
-      <p id="delivery" role="status"></p>
-      <button id="retryDelivery" class="btn" hidden>Try again</button>
+      <div class="pass-actions">
+        <button id="saveBoardingPass" type="button" class="btn ghost" aria-describedby="saveStatus">
+          Save our pass
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+        </button>
+        <button id="addToCalendar" type="button" class="btn" aria-describedby="saveStatus" hidden>
+          Add to calendar
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>
+        </button>
+      </div>
+      <p id="saveStatus" role="status"></p>
       <div class="setup" id="setup"></div>
     </div>
   </section>
 </main>
 
-<dialog id="memoryPlayer" aria-labelledby="memoryLink">
+<dialog id="calendarPicker" aria-labelledby="calendarTitle" autofocus>
+  <h2 id="calendarTitle">Pick a day to save</h2>
+  <div id="calendarDays"></div>
+  <form method="dialog"><button type="submit">Cancel</button></form>
+</dialog>
+
+<dialog id="memoryPlayer" aria-labelledby="memoryLink" autofocus>
   <button type="button" id="memoryToggle" aria-label="Play video">
     <video playsinline preload="none" aria-label="Me, every time I see you"></video>
   </button>
   <a href="https://www.instagram.com/reel/DR-qAXqEmxQ/" target="_blank" rel="noopener noreferrer" hidden>Watch on Instagram</a>
-  <form method="dialog"><button type="submit" autofocus>✕ &nbsp; Close</button></form>
+  <form method="dialog"><button type="submit">✕ &nbsp; Close</button></form>
 </dialog>
 
-<button id="no" tabindex="-1" aria-hidden="true">No</button>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="islands.js?v=5"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    ⚙️  SETUP — paste your Web3Forms access key here.
@@ -547,22 +616,46 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ───────────────────────── 3D HEART FIELD ───────────────────────── */
 const Hearts = (() => {
   const cv = $('#bg');
+  const field = $('#heartField');
+  const mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+  let activeContent;
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(quietAround) : null;
   let renderer, scene, cam, mesh, data = [], count = 0, raf = 0;
-  let celebrationStart = null, blue, tint;
+  let celebrationStart = null, blue, tint, tinted = false;
   const scatterAt = 1.78, revealAt = 2.08, settleAt = 2.95;
   let spin = 1, camZ = 17, camZTarget = 17;
   const mouse = { x:0, y:0 }, camPos = { x:0, y:0 };
   let q, sc, mat4;                       // scratch objects, created once THREE is confirmed
   const rnd = (a,b) => a + Math.random()*(b-a);
 
+  function quietAround(){
+    if (!activeContent) return;
+    // Layout offsets keep the quiet area steady while screens slide in.
+    const left = activeContent.offsetLeft;
+    const top = activeContent.offsetTop - activeContent.parentElement.scrollTop;
+    const right = innerWidth - left - activeContent.offsetWidth;
+    const bottom = innerHeight - top - activeContent.offsetHeight;
+    field.style.setProperty('--quiet-left', `${left - 12}px`);
+    field.style.setProperty('--quiet-top', `${top - 18}px`);
+    field.style.setProperty('--quiet-right', `${right - 12}px`);
+    field.style.setProperty('--quiet-bottom', `${bottom - 18}px`);
+  }
+
+  function watchContent(screen){
+    observer?.disconnect();
+    activeContent = screen.firstElementChild;
+    observer?.observe(activeContent);
+    quietAround();
+  }
+
   function build(){
     if (typeof THREE === 'undefined') return false;
     q = new THREE.Quaternion(); sc = new THREE.Vector3(); mat4 = new THREE.Matrix4();
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference:'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:!mobile, powerPreference:'low-power' });
     } catch(e){ return false; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.75));
+    renderer.setSize(innerWidth, innerHeight, false);
 
     scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0xFFD3E6, 16, 48);
@@ -579,13 +672,14 @@ const Hearts = (() => {
     h.bezierCurveTo(16,7,16,0,10,0);
     h.bezierCurveTo(7,0,5,5,5,5);
     const geo = new THREE.ExtrudeGeometry(h, {
-      depth:5, bevelEnabled:true, bevelSegments:3, bevelSize:1.4, bevelThickness:1.4, curveSegments:12
+      depth:5, bevelEnabled:true, bevelSegments:mobile ? 2 : 3,
+      bevelSize:1.4, bevelThickness:1.4, curveSegments:mobile ? 8 : 12
     });
     geo.rotateZ(Math.PI); geo.center(); geo.scale(.052,.052,.052);
 
     const mat = new THREE.MeshPhongMaterial({ shininess:95, specular:0xffffff });
 
-    count = innerWidth < 700 ? 58 : 115;
+    count = mobile ? 58 : 115;
     mesh = new THREE.InstancedMesh(geo, mat, count);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
@@ -664,9 +758,29 @@ const Hearts = (() => {
     }
   }
 
+  // Tint the same hearts in place, staggering their five-second fades slightly.
+  function paint(elapsed){
+    const { smoothstep } = THREE.MathUtils;
+    const focus = smoothstep(elapsed, .12, .72) * (1 - smoothstep(elapsed, scatterAt, settleAt));
+    mesh.material.specular.setScalar(1 - .9 * focus);
+    for (let i=4; i<count; i+=8){
+      const delay = data[i].ph / (2 * Math.PI);
+      const amount = smoothstep(elapsed - delay, 0, 5);
+      mesh.setColorAt(i, tint.copy(data[i].pink).lerp(blue, amount));
+    }
+    mesh.instanceColor.needsUpdate = true;
+    if (elapsed >= 6){
+      celebrationStart = null;
+      tinted = true;
+    }
+  }
+
   function frame(now){
     raf = requestAnimationFrame(frame);
-    let dt = Math.min((now - last)/1000, .05); last = now; t += dt;
+    const age = celebrationStart === null ? null : (now - celebrationStart) / 1000;
+    const fullSpeed = (age !== null && age < settleAt) || spin > 1.05;
+    if (mobile && !fullSpeed && now - last < 1000 / 30 - 1) return;
+    const dt = Math.min((now - last)/1000, .05); last = now; t += dt;
 
     camZ += (camZTarget - camZ) * Math.min(dt*2.2, 1);
     camPos.x += (mouse.x*2.6 - camPos.x) * Math.min(dt*2.5, 1);
@@ -674,60 +788,56 @@ const Hearts = (() => {
     cam.position.set(camPos.x, camPos.y, camZ);
     cam.lookAt(0,0,0);
 
-    const age = celebrationStart === null ? null : (now - celebrationStart) / 1000;
     for (let i=0;i<count;i++){
       const d = data[i];
       if (d.start){
         whirl(d, i, age);
       } else {
-        if (!REDUCED){
-          d.p.addScaledVector(d.v, dt).addScaledVector(d.j, dt);
-          d.p.x += Math.sin(t*.55 + d.ph) * dt * .35;
-          d.j.multiplyScalar(1 - Math.min(dt*2.4, .9));
-          d.r.x += d.w.x*dt*spin; d.r.y += d.w.y*dt*spin; d.r.z += d.w.z*dt*spin;
-          if (d.p.y >  14) { d.p.y = -14; d.p.x = rnd(-19,19); d.p.z = rnd(-26,5); }
-          if (d.p.y < -15)   d.p.y =  14;
-          if (d.p.z >  9)  { d.p.z = -26; d.p.y = rnd(-13,13); }
-          if (Math.abs(d.p.x) > 24) d.p.x *= -.98;
-        }
+        d.p.addScaledVector(d.v, dt).addScaledVector(d.j, dt);
+        d.p.x += Math.sin(t*.55 + d.ph) * dt * .35;
+        d.j.multiplyScalar(1 - Math.min(dt*2.4, .9));
+        d.r.x += d.w.x*dt*spin; d.r.y += d.w.y*dt*spin; d.r.z += d.w.z*dt*spin;
+        if (d.p.y >  14) { d.p.y = -14; d.p.x = rnd(-19,19); d.p.z = rnd(-26,5); }
+        if (d.p.y < -15)   d.p.y =  14;
+        if (d.p.z >  9)  { d.p.z = -26; d.p.y = rnd(-13,13); }
+        if (Math.abs(d.p.x) > 24) d.p.x *= -.98;
         q.setFromEuler(d.r); sc.setScalar(d.s);
       }
       mat4.compose(d.p, q, sc);
       mesh.setMatrixAt(i, mat4);
     }
-    // Tint the same hearts in place. Stagger their five-second fades slightly.
-    if (age !== null){
-      const elapsed = REDUCED ? 6 : age;
-      // Soften the glossy reflections while the ring faces the light.
-      const { smoothstep } = THREE.MathUtils;
-      const focus = smoothstep(elapsed, .12, .72) * (1 - smoothstep(elapsed, scatterAt, settleAt));
-      mesh.material.specular.setScalar(1 - .9 * focus);
-      for (let i=4; i<count; i+=8){
-        const delay = data[i].ph / (2 * Math.PI);
-        const amount = smoothstep(elapsed - delay, 0, 5);
-        mesh.setColorAt(i, tint.copy(data[i].pink).lerp(blue, amount));
-      }
-      mesh.instanceColor.needsUpdate = true;
-      if (elapsed >= 6) celebrationStart = null;
-    }
+    if (age !== null) paint(age);
     mesh.instanceMatrix.needsUpdate = true;
     spin += (1 - spin) * Math.min(dt*1.4, 1);
     renderer.render(scene, cam);
   }
 
   function resize(){
+    quietAround();
     if (!renderer) return;
     cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(innerWidth, innerHeight, false);
+  }
+
+  function syncLoop(){
+    cancelAnimationFrame(raf);
+    if (!document.hidden){
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   return {
     start(){
-      if (!build()){
-        // Keep the colour change visible on phones without WebGL.
+      watchContent($('.screen.active'));
+      addEventListener('resize', resize, { passive:true });
+      $('#stage').addEventListener('scroll', e => {
+        if (e.target === activeContent.parentElement) quietAround();
+      }, { capture:true, passive:true });
+      if (REDUCED || !build()){
+        // Static decoration for reduced motion and a lightweight WebGL fallback.
         const field = document.createElement('div');
         field.className = 'fallback-hearts';
-        field.setAttribute('aria-hidden', 'true');
         for (const [x,y,size] of [[8,9,32],[76,6,40],[89,25,20],[89,60,26],[79,84,44],[65,94,22],[12,79,25],[4,40,18]]){
           const heart = document.createElement('span');
           heart.textContent = '♥';
@@ -737,23 +847,21 @@ const Hearts = (() => {
         cv.replaceWith(field);
         return;
       }
-      addEventListener('resize', resize, { passive:true });
-      addEventListener('pointermove', e => {
-        mouse.x = (e.clientX/innerWidth - .5) * 2;
-        mouse.y = -(e.clientY/innerHeight - .5) * 2;
-      }, { passive:true });
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) cancelAnimationFrame(raf);
-        else { last = performance.now(); raf = requestAnimationFrame(frame); }
-      });
-      raf = requestAnimationFrame(frame);
+      if (!mobile){
+        addEventListener('pointermove', e => {
+          mouse.x = (e.clientX/innerWidth - .5) * 2;
+          mouse.y = -(e.clientY/innerHeight - .5) * 2;
+        }, { passive:true });
+      }
+      document.addEventListener('visibilitychange', syncLoop);
+      syncLoop();
     },
     celebrate(){
       document.body.classList.add('said-yes');
-      if (mesh) celebrationStart = performance.now();
       if (REDUCED) return 0;
       heartbeat();
       if (mesh){
+        celebrationStart = performance.now();
         mouse.x = mouse.y = 0;
         for (const d of data){
           d.start = d.p.clone();
@@ -789,7 +897,11 @@ const Hearts = (() => {
         d.j.z += 10 + Math.random()*14;   // toward the camera
       }
     },
-    depth(z){ camZTarget = z; }
+    depth(z, screen){
+      camZTarget = z;
+      watchContent(screen);
+      if (mesh && !tinted && celebrationStart === null && document.body.classList.contains('said-yes')) paint(6);
+    }
   };
 })();
 Hearts.start();
@@ -797,7 +909,7 @@ Hearts.start();
 /* ───────────────────────── SCREENS ───────────────────────── */
 const MOOD    = { s1:17, s2:17, s3:20, s4:20, s5:15, s6:13 };
 let current = 's1';
-const state = { answer:'', dates:new Set(), plans:new Set(), phone:'' };
+const state = { answer:'', dates:new Set(), flexibleDate:false, phone:'' };
 
 function go(id){
   if (id === current) return;
@@ -805,131 +917,70 @@ function go(id){
   from.classList.add('leaving'); from.classList.remove('active');
   setTimeout(() => from.classList.remove('leaving'), 700);
   to.classList.add('active');
-  (id === 's4' ? $('.journey', to) : to).scrollTop = 0;
+  to.scrollTop = 0;
   current = id;
-  if (id === 's3' || id === 's4') carpet.start();
-  if (id === 's4') exploreIslands();
-  Hearts.depth(MOOD[id]);
-  $('#no').classList.toggle('live', id === 's1');
+  if (id === 's3'){
+    positionDaysAtStart();
+    carpet.start();
+  } else if (from.id === 's3') carpet.stop();
+  if (id === 's5') updatePhoneSummary();
+  savePlanDraft();
+  Hearts.depth(MOOD[id], to);
   const heading = $('h1:not([hidden])', to) || $('#reactNote', to);
   if (heading) { heading.setAttribute('tabindex','-1'); heading.focus({preventScroll:true}); }
 }
 
-/* ───────────────────── 1 · THE COWARDLY NO ───────────────────── */
+/* ───────────────────── 1 · THE INVITATION ───────────────────── */
 const noBtn = $('#no'), slot = $('#noSlot'), yesBtn = $('#yes');
-/* stays plain "No" the whole chase; only the final, surrendered label changes */
-const LABELS = [...Array(14).fill('No'), 'fine 🙄'];
-let dodges = 0, docked = true;
+const maxDodges = 3;
+let dodges = 0, lastDodge = -Infinity;
 
 function dock(){
-  const r = slot.getBoundingClientRect();
-  noBtn.style.left = (r.left + r.width/2 - noBtn.offsetWidth/2) + 'px';
-  noBtn.style.top  = (r.top + r.height/2 - noBtn.offsetHeight/2) + 'px';
+  noBtn.style.removeProperty('--no-x');
+  noBtn.style.removeProperty('--no-y');
+  noBtn.style.removeProperty('--tilt');
 }
-/* keep it on screen when the viewport changes (rotation, keyboard, resize) —
-   otherwise a fled button can strand itself outside the viewport for good */
-function reflow(){
-  if (docked) { dock(); return; }
-  const pad = 14, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
-  const x = Math.min(Math.max(parseFloat(noBtn.style.left) || pad, pad), Math.max(pad, innerWidth  - w - pad));
-  const y = Math.min(Math.max(parseFloat(noBtn.style.top)  || pad, pad), Math.max(pad, innerHeight - h - pad));
-  noBtn.style.left = x + 'px';
-  noBtn.style.top  = y + 'px';
-}
-addEventListener('resize', reflow, { passive:true });
-function showNo(){
-  if (state.answer) return;
-  reflow();
-  noBtn.classList.add('live');
-}
-addEventListener('load', showNo);
-setTimeout(showNo, 150);
-if (document.fonts) document.fonts.ready.then(reflow);
-
-const GAVE_UP = () => dodges >= LABELS.length - 1;
-let lastFlee = 0;
-const cursor = { x: -999, y: -999 };
-
-function flee(){
-  if (state.answer || GAVE_UP()) return;
-  const now = performance.now();
-  if (now - lastFlee < 200) return;           // pace the escalation so the labels land
-  lastFlee = now;
-  docked = false;
-  dodges++;
-  noBtn.classList.add('fled');
-
-  const pad = 14, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
-  const maxX = Math.max(pad, innerWidth - w - pad), maxY = Math.max(pad, innerHeight - h - pad);
-  // land far from the CURSOR (not just from its old spot), or it re-triggers instantly
-  const safe = Math.min(innerWidth, innerHeight) * 0.45;
-  let x = pad, y = pad;
-  for (let i = 0; i < 30; i++){
-    x = pad + Math.random()*(maxX - pad);
-    y = pad + Math.random()*(maxY - pad);
-    if (Math.hypot(x + w/2 - cursor.x, y + h/2 - cursor.y) > safe) break;
-  }
-  noBtn.style.left = x + 'px';
-  noBtn.style.top  = y + 'px';
-  noBtn.style.setProperty('--tilt', (Math.random()*36 - 18).toFixed(1) + 'deg');
-  noBtn.style.setProperty('--shrink', Math.max(.62, 1 - dodges*0.026).toFixed(3));
-  noBtn.textContent = LABELS[Math.min(dodges, LABELS.length-1)];
-  yesBtn.style.transform = `scale(${(1 + Math.min(dodges,10)*0.02).toFixed(3)})`;
-
-  if (GAVE_UP()){
-    // The payoff has to be reachable — bring it back beside Yes, upright and calm.
-    // Yes settles to its normal size here so the docked No has room to sit clear of it.
-    noBtn.classList.add('surrender');
-    noBtn.classList.remove('fled');
-    docked = true;
-    yesBtn.style.transform = 'scale(1)';
-    requestAnimationFrame(dock);
-  }
-}
-
-noBtn.addEventListener('mouseenter', flee);
-noBtn.addEventListener('click', e => {
-  if (!GAVE_UP()) { e.preventDefault(); flee(); }
-  else accept('fine');
+addEventListener('resize', dock, { passive:true });
+$('#s1').addEventListener('scroll', dock, { passive:true });
+noBtn.addEventListener('focus', () => {
+  if (noBtn.matches(':focus-visible')) dock();
 });
-/* on touch there is no hover, so dodge on the press itself — before the tap lands */
-noBtn.addEventListener('touchstart', e => {
-  if (!GAVE_UP()){
-    e.preventDefault();
-    const t = e.touches[0];
-    if (t) { cursor.x = t.clientX; cursor.y = t.clientY; }
-    flee();
+
+function dodge(pointerY){
+  const now = performance.now();
+  if (now - lastDodge < 340) return;
+  lastDodge = now;
+  dodges++;
+  if (dodges === maxDodges){ dock(); return; }
+
+  const pad = 22, w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const x = innerWidth - w - pad;
+  // Stay on the No side of the row throughout the chase, even while moving.
+  if (x < yesBtn.getBoundingClientRect().right + 10 || innerHeight < h + pad * 2){
+    dodges = maxDodges;
+    dock();
+    return;
   }
-}, { passive:false });
+  const y = pointerY < innerHeight/2 ? innerHeight - h - pad : pad;
+  const anchor = slot.getBoundingClientRect();
+  noBtn.style.setProperty('--no-x', `${x - anchor.left - (anchor.width - w)/2}px`);
+  noBtn.style.setProperty('--no-y', `${y - anchor.top - (anchor.height - h)/2}px`);
+  noBtn.style.setProperty('--tilt', y === pad ? '9deg' : '-9deg');
+}
 
-/* Proximity dodge — it leaves before the cursor arrives.
-   Deliberately NOT armed until she has actually reached the button once:
-   fleeing unprompted just reads as a glitch, and the gag only lands if she
-   gets to touch it the first time. First contact must be a real hover or tap. */
-let dodgePending = false;
-addEventListener('pointermove', e => {
-  cursor.x = e.clientX; cursor.y = e.clientY;
-  if (current !== 's1' || dodgePending || GAVE_UP() || dodges === 0) return;
-  dodgePending = true;
-  requestAnimationFrame(() => {
-    dodgePending = false;
-    const r = noBtn.getBoundingClientRect();
-    const dx = Math.max(r.left - cursor.x, 0, cursor.x - r.right);
-    const dy = Math.max(r.top - cursor.y, 0, cursor.y - r.bottom);
-    if (Math.hypot(dx, dy) < 70) flee();
-  });
-}, { passive:true });
+noBtn.addEventListener('pointerenter', e => {
+  if (e.pointerType === 'mouse' && !REDUCED && !state.answer && dodges < maxDodges &&
+      !noBtn.matches(':focus-visible')) dodge(e.clientY);
+});
+noBtn.addEventListener('click', e => {
+  if (state.answer) return;
+  if (e.detail === 0 || REDUCED || dodges >= maxDodges) accept('no');
+  else dodge(e.clientY);
+});
 
-/* "fine 🙄" is not a yes — the reaction answers the button she actually tapped */
 const REACTIONS = {
-  yes:  { pre:   '',
-          title: '',
-          note:  'Finally…',
-          cta:   "Let's plan it 💗" },
-  fine: { pre:   'the “no” button gave up before you did',
-          title: '“Fine” still <span class="soft">counts.</span>',
-          note:  "no take-backs. I'll make it worth it, promise 💗",
-          cta:   "Fine, let's plan it 🙄" }
+  yes: { title:'', note:'Finally…', cta:"Let's plan it 💗" },
+  no: { title:'Of course, Pinky.', note:'Thanks for hearing me out. I hope you have a lovely day. 💗' }
 };
 
 // Load the boarding pass clip only when she opens it.
@@ -959,25 +1010,31 @@ memoryPlayer.onclose = () => {
 
 function renderReaction(answer){
   const r = REACTIONS[answer];
-  $('#reactPre').textContent = r.pre;
-  $('#reactPre').toggleAttribute('hidden', !r.pre);
-  $('#reactTitle').innerHTML = r.title;
+  $('#reactTitle').textContent = r.title;
   $('#reactTitle').hidden = !r.title;
   $('#reactNote').textContent = r.note;
-  $('#planIt').setAttribute('aria-label', r.cta);
-  $('#planIt').textContent = r.cta.replace('💗', '');
-  if (answer === 'yes') $('#planIt').append($('#yes svg').cloneNode(true));
+  const planIt = $('#planIt');
+  planIt.parentElement.hidden = !r.cta;
+  if (r.cta){
+    planIt.setAttribute('aria-label', r.cta);
+    planIt.textContent = r.cta.replace('💗', '');
+    planIt.append($('#yes svg').cloneNode(true));
+  }
 }
 renderReaction('yes');
 
 function accept(answer){
   if (state.answer) return;
   state.answer = answer;
-  const delay = answer === 'yes' ? Hearts.celebrate() : 0;
-  if (answer !== 'yes') renderReaction(answer);
-  if (delay) document.body.classList.add('celebrating');
-  noBtn.classList.remove('live');
   $('#s1').inert = true;
+  if (answer === 'no'){
+    renderReaction(answer);
+    document.body.classList.add('answered');
+    go('s2');
+    return;
+  }
+  const delay = Hearts.celebrate();
+  if (delay) document.body.classList.add('celebrating');
   yesBtn.style.transform = 'scale(.9)';
   setTimeout(() => {
     document.body.classList.remove('celebrating');
@@ -986,7 +1043,9 @@ function accept(answer){
   }, delay || 220);
 }
 yesBtn.addEventListener('click', () => accept('yes'));
-$('#planIt').addEventListener('click', () => go('s3'));
+$('#planIt').addEventListener('click', () => {
+  if (state.answer === 'yes') go('s3');
+});
 
 /* ───────────────────── 3 · WHEN ───────────────────── */
 const today = new Date(); today.setHours(0,0,0,0);
@@ -1012,7 +1071,7 @@ const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pr
 /* 22 Dec → 5 Jan as cards — the only dates on offer (15 of them; any already
    past are shown disabled so the window itself never shifts). Several can be
    picked at once; tapping a picked day again unticks it. */
-const daysEl = $('#days');
+const daysEl = $('#days'), flexibleDate = $('#flexibleDate');
 const dateRing = `<svg class="date-ring" aria-hidden="true" viewBox="0 0 60 56" preserveAspectRatio="none">` +
   `<path pathLength="1" d="M47 11C32 1 6 10 4 30C2 49 22 57 40 50C58 44 62 19 47 8C34 -2 10 5 6 25"/></svg>`;
 const DATE_NOTE = { '12-25':'🎄 christmas', '01-01':'✨ new year' };
@@ -1031,6 +1090,19 @@ for (const d = new Date(WIN.start); d <= WIN.end; d.setDate(d.getDate() + 1)){
   b.addEventListener('click', () => toggleDate(b));
   daysEl.appendChild(b);
 }
+const dayChips = $$('.chip.day', daysEl);
+const availableDays = dayChips.filter(chip => !chip.disabled);
+const whenHint = $('#whenHint'), swipeHint = whenHint.textContent;
+let positionedDays = false;
+
+function positionDaysAtStart(){
+  if (positionedDays) return;
+  const first = availableDays.find(chip => state.dates.has(chip.dataset.v)) || availableDays[0];
+  if (!first) return;
+  daysEl.scrollLeft = first.offsetLeft + (first.offsetWidth - daysEl.clientWidth) / 2;
+  positionedDays = true;
+  syncDaysCarousel();
+}
 
 /* Use the same embroidery for the WebGL fabric and the fallback when 3D is unavailable. */
 function makeFabric(){
@@ -1042,23 +1114,20 @@ function makeFabric(){
   camera.position.z = 3;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true });
+    renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'low-power' });
   } catch { return; }
-  renderer.setSize(384, 192, false);
-  const cloth = new THREE.PlaneGeometry(1.86, .94, 56, 12);
+  renderer.setSize(320, 160, false);
+  const cloth = new THREE.PlaneGeometry(1.86, .94, 32, 8);
   const points = cloth.attributes.position;
   points.setUsage(THREE.DynamicDrawUsage);
   const texture = new THREE.Texture(image);
   const rug = new THREE.Mesh(cloth, new THREE.MeshBasicMaterial({ map:texture }));
   scene.add(rug);
-  image.onload = () => {
-    texture.needsUpdate = true;
-    renderer.render(scene, camera);
-    renderer.domElement.hidden = false;
-  };
+  image.onload = () => { texture.needsUpdate = true; };
   image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(art));
 
   const draw = phase => {
+    if (!image.naturalWidth) return;
     // A travelling crest crosses the weave. The free ends flex more than the centre.
     const uv = cloth.attributes.uv;
     for (let i = 0; i < points.count; i++){
@@ -1069,125 +1138,58 @@ function makeFabric(){
     }
     points.needsUpdate = true;
     rug.rotation.x = -.77;
-    if (image.naturalWidth) renderer.render(scene, camera);
+    renderer.render(scene, camera);
+    renderer.domElement.hidden = false;
   };
   renderer.domElement.hidden = true;
   return { canvas:renderer.domElement, draw };
 }
 
+// The fabric ripples in place, independently of the date carousel.
 const carpet = (() => {
-  const el = $('#magicCarpet');
-  let fabric, frame, last, phase = 0, direction = 1;
-  let x = 0, flight, anchor, previous = 0;
-  const clamp = n => Math.max(0, Math.min(1, n));
-  const progress = () => clamp(daysEl.scrollLeft / Math.max(1, daysEl.scrollWidth - daysEl.clientWidth));
-  const centre = chip => (chip.offsetLeft - daysEl.offsetLeft + chip.offsetWidth / 2 - daysEl.scrollLeft) / daysEl.clientWidth;
-  const edge = () => (daysEl.firstElementChild.offsetWidth / 2 + 2) / daysEl.clientWidth;
-
-  function position(){
-    el.style.transform = `translateX(calc(${x * daysEl.clientWidth}px - 50%))`;
-    el.classList.toggle('landed', !flight);
-    el.classList.toggle('reverse', direction < 0);
-  }
+  let fabric, initialized = false, frame = 0, last, phase = 0;
 
   function animate(now){
-    frame = 0;
-    if (current !== 's3' && current !== 's4') return;
-    const dt = Math.max(0, Math.min((now - last) / 1000, .05));
+    if (current !== 's3' || document.hidden){ frame = 0; return; }
+    frame = requestAnimationFrame(animate);
+    const elapsed = now - last;
+    if (elapsed < 1000 / 30 - 1) return;
+    phase += Math.min(elapsed / 1000, .05) * 2.2;
     last = now;
-    if (current === 's3' && flight){
-      const t = clamp((now - flight.start) / flight.duration);
-      const ease = .5 - .5 * Math.cos(t * Math.PI);
-      x = flight.x + (flight.to - flight.x) * ease;
-      if (t === 1){
-        x = flight.to;
-        flight = null;
-      }
-      position();
-    }
-    if (!REDUCED) phase += dt * (current === 's4' ? 2.2 : direction * (flight ? 3.7 : 2.2));
-    fabric?.draw(phase);
-    if (!REDUCED) frame = requestAnimationFrame(animate);
+    fabric.draw(phase);
   }
 
   function start(){
-    if (last === undefined) fabric = makeFabric();
-    // Share the fabric, but keep the date carousel's position on its own wrapper.
-    if (fabric) (current === 's4' ? $('#airship') : el).append(fabric.canvas);
+    if (REDUCED || document.hidden || frame) return;
+    if (!initialized){
+      initialized = true;
+      fabric = makeFabric();
+      if (fabric) $('#magicCarpet').append(fabric.canvas);
+    }
+    if (!fabric) return;
     last = performance.now();
-    if (!frame) animate(last);
+    frame = requestAnimationFrame(animate);
   }
 
-  function land(chip){
-    const to = centre(chip);
-    previous = progress();
-    anchor = { progress:previous, x:to, chip };
-    if (flight && flight.to === to) return;
-    direction = Math.sign(to - x) || direction;
-    if (REDUCED || Math.abs(to - x) < .001){
-      x = to;
-      flight = null;
-      position();
-      return;
-    }
-    const distance = Math.abs(to - x);
-    flight = { start:performance.now(), x, to, duration:240 + 280 * distance };
-    position();
+  function stop(){
+    cancelAnimationFrame(frame);
+    frame = 0;
   }
 
-  function scroll(reset = false){
-    const p = progress(), left = edge(), right = 1 - left;
-    if (!reset && p === previous) return;
-    previous = p;
-    // WebKit can finish snapping a few pixels after the tap.
-    if (!reset && flight && Math.abs(centre(anchor.chip) - anchor.x) < .02){
-      anchor.progress = p;
-      flight.to = anchor.x = centre(anchor.chip);
-      return;
-    }
-    let to = left + (right - left) * p;
-    if (anchor && state.dates.size > 1){
-      // Keep the earliest selected date marked while browsing other dates.
-      to = Math.max(left, Math.min(right, centre(anchor.chip)));
-    } else if (p === 0 || p === 1){
-      anchor = null;
-    } else if (anchor){
-      const a = anchor.progress;
-      to = p < a ? left + (anchor.x - left) * p / a
-                 : anchor.x + (right - anchor.x) * (p - a) / (1 - a);
-    }
-    direction = Math.sign(to - x) || direction;
-    x = to;
-    flight = null;
-    position();
-  }
-
-  function resize(){
-    if (anchor && state.dates.size > 1){
-      scroll(true);
-      return;
-    }
-    if (anchor && Math.abs(progress() - anchor.progress) < .001){
-      const to = centre(anchor.chip);
-      if (to >= 0 && to <= 1){
-        anchor.x = x = to;
-        flight = null;
-        position();
-        return;
-      }
-    }
-    anchor = null;
-    scroll(true);
-  }
-  return { start, land, scroll, resize };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (current === 's3') start();
+  });
+  return { start, stop };
 })();
 
 function syncDaysCarousel(){
   daysEl.classList.toggle('has-earlier', daysEl.scrollLeft > 1);
   daysEl.classList.toggle('has-later', daysEl.scrollLeft + daysEl.clientWidth < daysEl.scrollWidth - 1);
+  if (!state.dates.size && !state.flexibleDate) updateSwipeHint();
 }
-daysEl.addEventListener('scroll', () => { carpet.scroll(); syncDaysCarousel(); }, { passive:true });
-new ResizeObserver(() => { carpet.resize(); syncDaysCarousel(); }).observe(daysEl);
+daysEl.addEventListener('scroll', syncDaysCarousel, { passive:true });
+new ResizeObserver(syncDaysCarousel).observe(daysEl);
 
 let dayDrag = null, suppressDayClick = false;
 daysEl.addEventListener('pointerdown', e => {
@@ -1216,25 +1218,44 @@ daysEl.addEventListener('click', e => {
 
 function toggleDate(chip){
   const v = chip.dataset.v;
+  state.flexibleDate = false;
   if (state.dates.has(v)) state.dates.delete(v); else state.dates.add(v);
-  $$('.chip.day').forEach(c => press(c, state.dates.has(c.dataset.v)));
-  // The carousel is in calendar order, regardless of tap order.
-  const target = daysEl.querySelector('.day.on') || chip;
-  const box = daysEl.getBoundingClientRect(), rect = target.getBoundingClientRect();
-  if (rect.left < box.left || rect.right > box.right){
-    target.scrollIntoView({ block:'nearest', inline:'center', behavior:'instant' });
-  }
-  carpet.land(target);
   checkWhen();
+  savePlanDraft();
+}
+
+flexibleDate.addEventListener('click', () => {
+  state.flexibleDate = !state.flexibleDate;
+  state.dates.clear();
+  checkWhen();
+  savePlanDraft();
+});
+
+function updateSwipeHint(){
+  const first = availableDays[0], last = availableDays.at(-1);
+  const left = daysEl.scrollLeft, right = left + daysEl.clientWidth;
+  const moreDates = availableDays.length > 1 && (first.offsetLeft < left - 2 || last.offsetLeft + last.offsetWidth > right + 2);
+  const hint = moreDates ? swipeHint : 'Tap a date';
+  if (whenHint.textContent !== hint) whenHint.textContent = hint;
 }
 
 function checkWhen(){
-  const days = [...state.dates].sort();         // ISO strings sort chronologically
-  $('#toActs').disabled = !days.length;
-  const dayText = days.length === 1 ? shortDate(days[0])
-    : `${days.length} days · ${days.slice(0, 2).map(shortDate).join(', ')}${days.length > 2 ? '…' : ''}`;
-  $('#whenHint').textContent = days.length ? dayText : 'pick one or more days';
+  dayChips.forEach(chip => press(chip, state.dates.has(chip.dataset.v)));
+  press(flexibleDate, state.flexibleDate);
+  const days = [...state.dates].sort();
+  $('#toActs').disabled = !days.length && !state.flexibleDate;
+  whenHint.classList.toggle('is-hint', $('#toActs').disabled);
+  if (state.flexibleDate) whenHint.textContent = 'We’ll pick a day later';
+  else if (days.length === 1) whenHint.textContent = shortDate(days[0]);
+  else if (days.length) whenHint.textContent = `${days.length} days · ${days.slice(0, 2).map(shortDate).join(', ')}${days.length > 2 ? '…' : ''}`;
+  else updateSwipeHint();
 }
+
+function selectedWhen(format = prettyDate){
+  if (state.flexibleDate) return flexibleDate.textContent.trim();
+  return [...state.dates].sort().map(format).join(', ');
+}
+
 $('#toActs').addEventListener('click', () => go('s4'));
 $('#backWhen').addEventListener('click', () => go('s3'));
 $('#toPhone').addEventListener('click', () => go('s5'));
@@ -1242,6 +1263,11 @@ $('#backWhat').addEventListener('click', () => go('s4'));
 
 /* ───────────────────── 5 · THE NUMBER ───────────────────── */
 const phoneEl = $('#phone'), phoneErr = $('#phoneErr');
+
+function updatePhoneSummary(){
+  $('#summaryWhen').textContent = selectedWhen(shortDate);
+  $('#summaryPlan').textContent = selectedPlan();
+}
 
 function parseMobile(raw){
   const s = raw.trim();
@@ -1289,102 +1315,100 @@ phoneEl.addEventListener('keydown', e => {
 });
 
 /* ───────────────────── 4 · WHAT ───────────────────── */
-const destinations = [
-  ['City lights', 'Long drive', 'Rooftop dinner', 'Midnight ice cream'],
-  ['Little adventures', 'Bowling', 'Arcade', 'Go-karting'],
-  ['Somewhere peaceful', 'Lakeside walk', 'Picnic', 'Watch the sunset'],
-  ['Food heaven', 'Caf\u00e9 hopping', 'Street food', 'Your favorite food place'],
-  ['Just us', 'Movie night', 'Stargazing', 'Talk till sunrise'],
-  ['Something different', 'Pottery', 'Painting', 'Cook together']
-];
-const sky = $('#sky'), idea = $('#idea'), surprise = $('#surprise');
-let island = 0, world, secret = false, resumeIdea = false;
-function exploreIslands(){
-  if (world === undefined){
-    world = createIslands($('#world'), REDUCED);
-    if (!world) sky.classList.add('flat');
-  }
-  world?.start();
+const ownIdea = $('#ownIdea'), idea = $('#idea'), plans = $('#plans');
+const planChoices = $$('input', plans);
+const checkedPlan = () => planChoices.find(choice => choice.checked);
+let previousPlan = null;
+
+function selectedPlan(){
+  return idea.hidden ? checkedPlan()?.value || '' : idea.value.trim();
 }
 
-function visit(index){
-  const count = destinations.length;
-  const target = (index + count) % count;
-  const distance = (target - island + count) % count;
-  const direction = distance > count / 2 ? -1 : 1;
-  island = target;
-  world?.move(island, direction);
-  const [title, ...activities] = destinations[island];
-  $('#islandTitle').textContent = title;
-  $('#plans').replaceChildren(...activities.map(activity => {
-    const b = document.createElement('button');
-    b.textContent = activity;
-    b.setAttribute('aria-label', activity);
-    b.onclick = () => {
-      if (secret) { secret = false; state.plans.clear(); resumeIdea = false; }
-      if (state.plans.has(activity)) state.plans.delete(activity);
-      else state.plans.add(activity);
-      showPlans();
-    };
-    return b;
-  }));
-  showPlans();
+function checkPlan(){
+  $('#toPhone').disabled = !selectedPlan();
+  savePlanDraft();
 }
 
-function planItems(){
-  if (secret) return ['Surprise me'];
-  const items = [...state.plans];
-  if (!idea.hidden && idea.value.trim()) items.push(idea.value.trim());
-  return items;
-}
-
-function showPlans(){
-  press(surprise, secret);
-  $$('#plans button').forEach(b => press(b, !secret && state.plans.has(b.textContent)));
-  $('#ownIdea').setAttribute('aria-expanded', !idea.hidden);
-  const items = planItems();
-  $('#toPhone').disabled = !items.length || (!idea.hidden && !idea.value.trim());
-  const route = $('#itinerary');
-  route.hidden = !items.length;
-  while (route.childElementCount > items.length) route.lastChild.remove();
-  items.forEach((item, i) => {
-    const isIdea = !secret && i === state.plans.size;
-    const stop = route.children[i] || document.createElement('button');
-    if (stop.textContent !== item){
-      stop.textContent = item;
-      stop.setAttribute('aria-label', 'Remove ' + item);
+function showIdea(open, focus = false){
+  const picked = checkedPlan();
+  idea.hidden = !open;
+  ownIdea.setAttribute('aria-expanded', String(open));
+  if (open){
+    previousPlan = picked;
+    if (picked){
+      picked.checked = false;
+      picked.closest('label').classList.remove('just-picked');
     }
-    stop.onclick = () => {
-      if (secret) { secret = false; idea.hidden = !resumeIdea; }
-      else if (isIdea) { idea.value = ''; idea.hidden = true; }
-      else state.plans.delete(item);
-      showPlans();
-    };
-    if (!stop.parentNode) route.append(stop);
-  });
-}
-surprise.onclick = () => {
-  if (!secret) resumeIdea = !idea.hidden;
-  secret = !secret;
-  idea.hidden = secret || !resumeIdea;
-  showPlans();
-};
-$('#ownIdea').onclick = () => {
-  secret = false;
-  idea.hidden = !idea.hidden;
-  showPlans();
-  if (!idea.hidden) idea.focus();
-};
-idea.oninput = showPlans;
-$('#nextIsland').onclick = () => visit(island + 1);
-$('#prevIsland').onclick = () => visit(island - 1);
-sky.onkeydown = e => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
-    e.preventDefault();
-    visit(island + (e.key === 'ArrowRight' ? 1 : -1));
+    if (focus){
+      $('#toPhone').scrollIntoView({block:'nearest'});
+      idea.focus();
+    }
+  } else {
+    if (!picked && previousPlan) previousPlan.checked = true;
+    previousPlan = null;
   }
-};
-visit(0);
+  checkPlan();
+}
+
+ownIdea.addEventListener('click', () => showIdea(idea.hidden, true));
+idea.addEventListener('input', checkPlan);
+plans.addEventListener('change', e => {
+  showIdea(false);
+  const animated = $('.just-picked', plans);
+  if (animated) animated.classList.remove('just-picked');
+  if (!REDUCED) e.target.closest('label').classList.add('just-picked');
+});
+plans.addEventListener('animationend', e => e.target.closest('label')?.classList.remove('just-picked'));
+
+/* ───────────────────── PLANNING DRAFT ───────────────────── */
+const planDraftKey = 'ptd_plan_draft';
+const planningSteps = ['s3', 's4', 's5'];
+
+function savePlanDraft(){
+  if (!planningSteps.includes(current)) return;
+  const draft = {
+    step: current,
+    season: iso(WIN.start),
+    dates: [...state.dates],
+    flexible: state.flexibleDate,
+    suggestion: (checkedPlan() || previousPlan)?.value,
+    custom: !idea.hidden,
+    idea: idea.value
+  };
+  try { sessionStorage.setItem(planDraftKey, JSON.stringify(draft)); } catch {}
+}
+
+function clearPlanDraft(){
+  try { sessionStorage.removeItem(planDraftKey); } catch {}
+}
+
+function restorePlanDraft(){
+  let draft;
+  try { draft = JSON.parse(sessionStorage.getItem(planDraftKey)); } catch { clearPlanDraft(); return; }
+  if (!draft || !planningSteps.includes(draft.step)) return;
+
+  state.flexibleDate = draft.season === iso(WIN.start) && draft.flexible === true;
+  if (!state.flexibleDate && Array.isArray(draft.dates)){
+    dayChips.forEach(chip => {
+      if (!chip.disabled && draft.dates.includes(chip.dataset.v)) state.dates.add(chip.dataset.v);
+    });
+  }
+  checkWhen();
+
+  const suggestion = planChoices.find(choice => choice.value === draft.suggestion);
+  if (suggestion) suggestion.checked = true;
+  idea.value = typeof draft.idea === 'string' ? draft.idea.slice(0, idea.maxLength) : '';
+  showIdea(draft.custom === true);
+
+  let step = draft.step;
+  if ($('#toActs').disabled) step = 's3';
+  else if (step === 's5' && !selectedPlan()) step = 's4';
+  state.answer = 'yes';
+  renderReaction('yes');
+  document.body.classList.add('answered', 'said-yes');
+  $('#s1').inert = true;
+  go(step);
+}
 
 /* ───────────────────── 5 · SEND IT ───────────────────── */
 $('#send').addEventListener('click', () => {
@@ -1393,23 +1417,21 @@ $('#send').addEventListener('click', () => {
   btn.disabled = true; btn.textContent = 'Locking it in…';
 
   const plan = {
-    answer: state.answer === 'fine' ? 'fine 🙄 (still counts)' : 'yes 💗',
-    when: [...state.dates].sort().map(prettyDate).join(', '),
-    plan: planItems().join(', '),
+    answer: 'yes 💗',
+    when: selectedWhen(),
+    plan: selectedPlan(),
     phone: `+91 ${state.phone.slice(0,5)} ${state.phone.slice(5)}`,
-    'no button dodges': dodges,
   };
 
-  $('#passengers').textContent = (HER_NAME || 'Pinky') + ' & me';
-  $('#receipt').innerHTML = `
-    <dt>When</dt><dd>${esc(plan.when)}</dd>
-    <dt>Our itinerary</dt><dd>${esc(plan.plan)}</dd>
-    <dt>Contact</dt><dd>${esc(plan.phone)}</dd>`;
-  deliver(plan);
+  $('#passengers').textContent = (HER_NAME || 'Pinky') + ' & Raju';
+  $('#addToCalendar').hidden = !state.dates.size;
+  $('#passWhen').textContent = plan.when;
+  $('#passPlan').textContent = plan.plan;
+  $('#passContact').textContent = `+91 ••••• ••${state.phone.slice(-3)}`;
+  clearPlanDraft();
   go('s6');
+  deliver(plan);
 });
-
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* localStorage is unavailable in some contexts (private mode, sandboxed frames) */
 const store = {
@@ -1422,6 +1444,12 @@ const pending = new Map();
 let currentDelivery;
 const retryDelivery = $('#retryDelivery');
 
+function showDelivery(status, message){
+  $('#deliveryStatus').dataset.state = status;
+  $('#delivery').textContent = message;
+  retryDelivery.hidden = status !== 'failed';
+}
+
 function deliver(plan){
   const configured = ACCESS_KEY && !ACCESS_KEY.startsWith('PASTE_');
   if (!configured){
@@ -1431,12 +1459,12 @@ function deliver(plan){
       $('#setup').style.display = 'block';
       $('#setup').innerHTML = 'Setup note (only visible on localhost): no email was sent. Grab a free key at web3forms.com and paste it into <code>ACCESS_KEY</code> near the bottom of <code>index.html</code>.';
     }
-    $('#delivery').textContent = 'Please send me a screenshot of our pass.';
+    showDelivery('screenshot', 'Please send me a screenshot of our pass.');
     return;
   }
   const body = {
     access_key: ACCESS_KEY,
-    subject: `💗 SHE SAID ${state.answer === 'fine' ? 'FINE (it counts)' : 'YES'}${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
+    subject: `💗 SHE SAID YES${HER_NAME ? ' — ' + HER_NAME : ''} — ${plan.when}`,
     from_name: 'Pick The Date',
     ...(HER_NAME ? { name: HER_NAME } : {}),
     ...plan
@@ -1454,10 +1482,7 @@ async function sendPending(key){
   if (!item || item.sending) return;
   item.sending = true;
   clearTimeout(item.timer);
-  if (key === currentDelivery){
-    retryDelivery.hidden = true;
-    $('#delivery').textContent = 'Sending our plans…';
-  }
+  if (key === currentDelivery) showDelivery('sending', 'Sending our plans…');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   let accepted = false, transient = true;
@@ -1475,16 +1500,15 @@ async function sendPending(key){
     clearTimeout(timeout);
     item.sending = false;
   }
+  if (!pending.has(key)) return;
   if (accepted){
     pending.delete(key);
     store.del(key);
     if (key === currentDelivery) confirmDelivery();
     return;
   }
-  if (!pending.has(key)) return;
   if (key === currentDelivery){
-    $('#delivery').textContent = 'Sending isn’t confirmed. Try again or send me a screenshot of our pass.';
-    retryDelivery.hidden = false;
+    showDelivery('failed', 'Sending isn’t confirmed. Try again, or send me a screenshot of our pass.');
   }
   if (transient && !item.retried && navigator.onLine){
     item.retried = true;
@@ -1493,9 +1517,8 @@ async function sendPending(key){
 }
 
 function confirmDelivery(){
-  retryDelivery.hidden = true;
   $('#passTitle').textContent = "It's official.";
-  $('#delivery').textContent = 'I can’t wait to see you.';
+  showDelivery('confirmed', 'I’ve been waiting to take you out. ♡');
   Hearts.burst(34);
 }
 
@@ -1526,6 +1549,7 @@ addEventListener('storage', e => {
 });
 addEventListener('online', () => pending.forEach((_, key) => sendPending(key)));
 recoverPending();
+restorePlanDraft();
 </script>
 </body>
 </html>

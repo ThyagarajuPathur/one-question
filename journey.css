@@ -1,86 +1,74 @@
-/* The sky spans the window so the neighbouring islands stay in sight. */
-#s4.screen{
-  padding:0;overflow:hidden;
-  text-align:center;
+/* Let the illustrations and the selected heart stand out against the sky. */
+body:has(#s4.active) #heartField{opacity:.46}
+#magicCarpet:has(canvas:not([hidden])) svg{display:none}
+.date-ideas{width:min(100%,490px);margin:auto;flex:none;padding:0 clamp(0px,2vw,10px)}
+.date-ideas .hand{
+  font-size:clamp(30px,9vw,40px);transform:rotate(-5deg);transform-origin:left;
+  color:#b52551;margin:0 0 4px 4px;
 }
-/* Only the journey scrolls, so wrapping options and longer itineraries
-   never move the navigation or disappear behind it. */
-.journey{
-  width:100%;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  display:flex;flex-direction:column;isolation:isolate;
-  padding-top:max(env(safe-area-inset-top,0px),calc(var(--top-gap,32px) + max(0px,50svh - 395px)));
+.date-ideas h1{font-size:clamp(37px,12vw,56px);margin-bottom:clamp(14px,3.6svh,34px)}
+#plans label{
+  display:grid;position:relative;align-items:center;cursor:pointer;
+  grid-template-columns:clamp(42px,14vw,66px) 1fr clamp(24px,7vw,30px);
+  gap:clamp(9px,3.5vw,18px);padding:clamp(12px,2.6svh,26px) 0;
+  -webkit-tap-highlight-color:transparent;
 }
-.journey > *{flex:none}
-.journey h1{
-  font-size:clamp(30px,8.7vw,48px);line-height:1.02;
-  margin:0 auto 10px;padding:0 20px;max-width:710px;
+#plans label+label{border-top:1px dashed #ae31564d}
+#plans input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#plans label:has(:focus-visible){outline:2px solid var(--berry);outline-offset:2px;border-radius:10px}
+#plans span{font:600 clamp(14px,4vw,17px)/1.3 Nunito,sans-serif;color:#733144;letter-spacing:-.15px}
+#plans strong{
+  display:block;color:var(--berry);margin-bottom:6px;
+  font:400 clamp(18px,5.45vw,26px)/1.14 Caprasimo,Georgia,serif;letter-spacing:-.5px;
 }
-#sky{
-  --island-height:clamp(260px,39vh,420px);
-  position:relative;isolation:isolate;height:calc(var(--island-height) + 28px);
-  overflow:hidden;user-select:none;-webkit-user-select:none;
+#plans svg{width:100%;stroke:#9d2649;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#plans .pick{stroke:#bd4567;fill:transparent;transition:fill .2s,transform .35s var(--spring)}
+#plans :checked~.pick{fill:#e93971;stroke:#e93971;transform:rotate(-8deg) scale(1.1)}
+#ownIdea{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  margin:auto;border:0;background:none;color:var(--berry);cursor:pointer;
+  font:700 clamp(21px,5.8vw,25px)/1.2 Caveat,cursive;-webkit-tap-highlight-color:transparent;
 }
-#sky:focus-visible{outline-offset:-4px;border-radius:0}
-#world,#world canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#sky:not(.flat) #world{height:var(--island-height)}
-#airship{position:absolute;left:calc(50% - 47px);width:94px;bottom:3%;pointer-events:none;filter:drop-shadow(0 5px 4px #57174b47)}
-#airship svg{display:block;width:100%;transform:perspective(150px) rotateX(39deg) rotateZ(-6deg)}
-#airship canvas{display:block;width:100%;height:auto}
-#airship:has(canvas:not([hidden])) svg,#magicCarpet:has(canvas:not([hidden])) svg{display:none}
-/* The neighbouring islands are the tap targets, with arrows on desktop. */
-#sky button{
-  position:absolute;top:0;width:28%;height:100%;cursor:pointer;
-  border:0;background:none;color:var(--berry);
+#ownIdea svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#ownIdea:hover,#ownIdea[aria-expanded=true]{color:#c12458;text-decoration:underline;text-underline-offset:4px}
+#idea{
+  display:block;width:100%;padding:12px 15px;margin:4px auto 0;resize:vertical;
+  border:var(--rim);border-radius:16px;background:#fff8f4ce;color:var(--berry);
+  font:600 16px/1.4 Nunito,sans-serif;transform-origin:top;
 }
-#prevIsland{left:0}
-#nextIsland{right:0}
-#sky button svg{
-  position:absolute;top:calc(50% - 23px);width:46px;height:46px;padding:10px;
-  border:var(--rim);border-radius:50%;background:#fff4efda;box-shadow:0 6px 20px #521c4d42;
-  fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;
+#idea:focus{outline:2px solid var(--berry);outline-offset:-2px}
+#toPhone{scroll-margin-bottom:18px}
+@media(max-height:860px){
+  .date-ideas:has(#idea:not([hidden])) #plans label{padding-block:min(1.4svh,12px)}
 }
-#prevIsland svg{left:calc(50vw - min(32vw,235px) - 23px)}
-#nextIsland svg{right:calc(50vw - min(32vw,235px) - 23px)}
-#sky button:hover svg{background:white;color:#e5227d}
-@media(max-width:680px), (hover:none) and (pointer:coarse){
-  #sky:not(.flat) button svg{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #idea:not([hidden]){animation:unfold .32s var(--ease)}
+  @keyframes unfold{from{transform:scaleY(.5);opacity:0}}
+  #plans .bowling-ball,#plans .drive-car{transform-box:fill-box;transform-origin:center}
+  #plans .just-picked .bowling-ball{animation:bowl .54s ease-in-out}
+  #plans .just-picked .drive-car{animation:drive .55s var(--ease)}
+  #plans .just-picked .cafe-steam{animation:steam .56s ease-out}
+  @keyframes bowl{50%{transform:translateX(7px) rotate(27deg)}}
+  @keyframes drive{40%{transform:translateX(4px) rotate(4deg)}75%{transform:translateX(-1px)}}
+  @keyframes steam{50%{transform:translateY(-4px);opacity:.26}}
 }
-#sky.flat{height:126px}
-#sky.flat #airship{bottom:26%;width:126px;left:calc(50% - 63px)}
-.choices{position:relative;flex-grow:1;width:min(740px,100%);margin:0 auto;padding:6px 24px 10px}
-.choices h2,.ticket-wrap h2{font:400 32px/1.12 Caprasimo,Georgia,serif;color:var(--berry)}
-#plans,#itinerary,.alternatives{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
-.choices button:not(.btn){font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
-#plans{margin-top:16px;gap:10px;align-items:stretch}
-#plans button{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  border:var(--rim);border-radius:28px;padding:10px 18px;min-height:48px;
-  color:var(--berry);background:#fff4efbe;transition:transform .2s var(--spring),border-color .2s;
+.plan-note{
+  margin-top:clamp(8px,1.8svh,18px);text-align:center;transform:rotate(-3deg);
+  font:600 clamp(22px,6.3vw,29px)/1.2 Caveat,cursive;color:var(--petal);
 }
-#plans button::before{content:"+";font-size:21px;color:var(--petal);line-height:1}
-#plans button:hover{border-color:var(--berry)}
-#plans button:active{transform:scale(.96)}
-#plans button.on{color:white;background:var(--selected);border-color:var(--selected);box-shadow:0 4px 11px -5px #ab104366}
-#plans button.on::before{content:"\2713";color:white;font-size:17px}
-.alternatives{column-gap:26px;margin:9px 0}
-.alternatives button{color:var(--petal);background:none;border:0;padding:9px 0;text-decoration:underline;text-underline-offset:4px}
-.alternatives button.on,.alternatives button[aria-expanded=true]{color:var(--berry);text-decoration-thickness:3px}
-#idea{width:min(460px,100%);min-height:72px;display:block;margin:auto;font-size:16px}
-#itinerary{gap:8px;margin:10px auto;max-width:620px}
-#itinerary::before{content:"Our itinerary";font:700 22px Caveat,cursive;color:var(--petal)}
-#itinerary button{
-  background:none;border:0;border-bottom:1px dashed #d56094;padding:5px;color:var(--petal);
-  overflow-wrap:anywhere;max-width:100%;animation:route-in .32s var(--ease) backwards;
+.date-ideas .foot{justify-content:space-between;flex-wrap:nowrap;margin-top:clamp(22px,4.5svh,42px)}
+#backWhen{font:800 16px Nunito,sans-serif;background:none;border:0;color:var(--berry);cursor:pointer;padding:12px 6px}
+@media(max-width:360px),(max-height:650px){
+  .date-ideas{padding:0}
+  .date-ideas h1{margin-bottom:12px}
+  #plans label{padding-block:10px;gap:9px}
+  .date-ideas .foot{margin-top:18px}
+  #toPhone{padding-inline:20px}
 }
-#itinerary button::after{content:" \00D7"}
-@keyframes route-in{from{opacity:0;transform:translateX(-9px)}}
-#s4 .foot{
-  flex:none;width:min(100%,740px);margin:0;padding:12px 24px var(--control-bottom);
-  padding-inline:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-  justify-content:space-between;flex-wrap:nowrap;
-}
+
+.ticket-wrap h2{font:400 32px/1.12 Caprasimo,Georgia,serif;color:var(--berry)}
 .ticket-wrap{flex:none;width:min(460px,100%);text-align:center;margin:auto}
-.ticket-wrap h1{font-size:clamp(36px,12vw,58px);margin-bottom:43px}
+.ticket-wrap h1{font-size:clamp(36px,12vw,58px);margin-bottom:clamp(18px,4vw,29px)}
 #boardingPass{
   background:#fff8f1ed;box-shadow:0 10px 27px -15px #a7244c55;border:1px solid white;
   border-radius:22px;overflow:hidden;margin-inline:8px;text-align:left;transform:rotate(-2deg);
@@ -98,7 +86,7 @@
 .ticket-main .hand{margin-top:7px;transform:rotate(-4deg);overflow-wrap:anywhere}
 #receipt{margin-top:16px}
 #receipt dt{color:var(--petal);font-weight:800;font-size:13px;margin-top:12px}
-#receipt dd{font-size:17px;font-weight:700;overflow-wrap:anywhere}
+#receipt dd{font-size:17px;font-weight:700;overflow-wrap:anywhere;white-space:pre-wrap}
 #boardingPass footer{font-size:13px;color:var(--petal);border-top:1px dashed #ed9baf}
 #boardingPass strong{display:block;color:var(--berry);font-size:17px}
 #boardingPass i{height:36px;width:30%;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 8px,transparent 8px 10px,currentColor 10px 11px,transparent 11px 15px)}
@@ -116,6 +104,8 @@
   background:transparent;border:none;text-align:center;
 }
 #memoryPlayer::backdrop{background:#230e1bec}
+#memoryPlayer:focus,#calendarPicker:focus{outline:none}
+#memoryLink,#memoryPlayer button,.pass-actions button,#calendarPicker button{-webkit-tap-highlight-color:transparent}
 #memoryToggle{
   display:block;width:100%;border:none;border-radius:16px;background:black;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
@@ -127,31 +117,47 @@
   margin-top:14px;min-height:44px;padding:0 18px;border:none;border-radius:99px;
   font:800 15px Nunito,system-ui,sans-serif;background:#fff5f3;color:var(--berry);cursor:pointer;
 }
-#delivery{font:600 26px/1.15 Caveat,cursive;transform:rotate(-4deg);margin:22px auto 0}
-#retryDelivery{margin-top:14px}
+.delivery-message{
+  margin:0 auto 17px;max-width:390px;color:var(--berry);text-wrap:pretty;
+}
+#delivery{font:700 15px/1.35 Nunito,system-ui,sans-serif}
+.delivery-message[data-state="confirmed"] #delivery{
+  font:700 clamp(23px,6.3vw,29px)/1.15 Caveat,cursive;transform:rotate(-3deg);
+}
+.delivery-message[data-state="failed"]{
+  position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:2;
+  padding:10px 14px 12px;border:1px solid #e6a4b6;border-radius:16px;
+  background:#fff4f1;box-shadow:0 5px 16px #9c123e22;
+}
+#retryDelivery{margin-top:8px;padding:.55em 1.3em;min-height:44px;font-size:15px}
+.pass-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:21px}
+.pass-actions .btn{min-height:44px;padding:10px clamp(10px,3.7vw,20px);font-size:clamp(13px,3.8vw,15px)}
+.pass-actions svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#calendarPicker{
+  margin:auto;width:min(350px,90vw);max-height:80dvh;padding:22px 16px 8px;
+  display:flex;flex-direction:column;text-align:center;border:1px solid white;border-radius:22px;
+  background:#fff6f1;color:var(--berry);
+}
+#calendarPicker:not([open]){display:none}
+#calendarPicker::backdrop{background:#4c0c28a6}
+#calendarPicker h2{font:400 23px/1.2 Caprasimo,Georgia,serif;margin-bottom:10px}
+#calendarDays{overflow:auto;overscroll-behavior:contain;padding:7px}
+#calendarPicker button{
+  min-height:44px;border:none;border-radius:99px;cursor:pointer;padding:8px 12px;
+  font:800 15px Nunito,system-ui,sans-serif;color:inherit;background:none;
+}
+#calendarDays button{width:100%;background:#ffe1e8}
+#calendarDays button+button{margin-top:9px}
+#calendarDays button:is(:hover,:active){background:#ffc8d7}
+#saveStatus{font:700 13px/1.4 Nunito,system-ui,sans-serif;margin-top:7px}
+#saveStatus:empty{margin-top:0}
 @media(max-width:680px){
-  .journey{--top-gap:clamp(22px,6svh,46px)}
-  .journey h1{max-width:430px}
-  #sky{--island-height:clamp(224px,32vh,305px)}
-  #airship{width:74px;left:calc(50% - 37px)}
-  .choices{padding:7px 14px 10px}
-  .choices h2{font-size:28px}
-  #plans{gap:7px}
-  .choices button:not(.btn){font-size:14px}
-  #plans button{min-height:42px;padding:8px 11px;gap:5px}
-  .alternatives{column-gap:18px;margin:12px 0}
-  #s4 .foot .btn{padding-inline:1.3em}
-  #s4 .foot .ghost{padding-inline:1em}
   .ticket-main h2{font-size:24px}
   .ticket-main{padding:20px 16px 23px}
   #boardingPass header,#boardingPass footer{padding:13px 20px}
   #receipt dd{font-size:16px}
 }
 @media(max-width:360px){
-  #s4 .foot .btn{padding-inline:12px}
-  .journey h1{font-size:26px}
-  #sky{--island-height:206px}
-  .choices h2{font-size:22px}
   .ticket-main h2{font-size:20px}
   #boardingPass header{font-size:20px;gap:6px}
   #boardingPass header svg{width:60px}
@@ -162,13 +168,10 @@
   #memoryLink svg{width:25px}
 }
 @media(max-height:650px){
-  .journey{--top-gap:18px}
-  .ticket-wrap h1{margin-bottom:26px}
-  #delivery{margin-top:16px}
   .ticket-main{padding-block:12px}
   #receipt,#receipt dt{margin-top:7px}
   #boardingPass header,#boardingPass footer{padding-block:9px}
 }
 @media(prefers-reduced-motion:reduce){
-  #s6.active #boardingPass,#itinerary button{animation:none}
+  #s6.active #boardingPass{animation:none}
 }
