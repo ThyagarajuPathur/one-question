@@ -158,6 +158,7 @@ body:not(.said-yes) #reactNote{transform:rotate(-2deg);max-width:26ch;align-self
 }
 .said-yes #reactNote{margin:7px 0 0;transform:none;font-size:clamp(24px,7.2vw,30px)}
 .said-yes #s2 .row{margin-top:clamp(28px,5.4svh,42px)}
+#reactionSound{margin-top:12px;min-height:44px;-webkit-tap-highlight-color:transparent}
 .btn{
   font:800 clamp(17px,2.6vw,20px) Nunito,sans-serif;
   color:white;background:var(--selected);
@@ -193,7 +194,7 @@ h1:focus,#reactNote:focus{outline:none}
 
 /* ---------- chips ---------- */
 #s3 h1{font-size:clamp(30px,10.5vw,64px)}
-/* days carousel — one swipeable row for 22 Dec → 5 Jan, magic carpet on top */
+/* days carousel — one swipeable row with the magic carpet on top */
 .days-range{position:relative;display:flex;align-items:center;justify-content:space-between;height:112px;pointer-events:none}
 .range-end{color:var(--petal);font-size:13px;font-weight:800;text-transform:uppercase}
 .days-lane{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:5%}
@@ -379,6 +380,7 @@ h1:focus,#reactNote:focus{outline:none}
         <figcaption class="hand" id="reactNote"></figcaption>
       </figure>
       <div class="row"><button class="btn" id="planIt"></button></div>
+      <button id="reactionSound" class="btn ghost" type="button" hidden>Tap for sound</button>
       <div id="decline" hidden>
         <p>If you don’t feel the same way, the kindest thing you can do for me is say no. I’ll respect your answer.</p>
         <button type="button" id="confirmNo" class="btn" aria-describedby="noStatus">Say no to confirm</button>
@@ -443,9 +445,9 @@ h1:focus,#reactNote:focus{outline:none}
               </svg>
             </span>
           </span>
-          <span class="range-end">5 Jan</span>
+          <span class="range-end">10 Jan</span>
         </div>
-        <div class="days" id="days" role="group" tabindex="0" aria-label="Day — swipe or scroll through 22 December to 5 January">
+        <div class="days" id="days" role="group" tabindex="0" aria-label="Day — swipe or scroll through 22 December to 10 January">
           <div class="days-track"></div>
         </div>
       </div>
@@ -1049,46 +1051,77 @@ function renderReaction(answer){
 }
 renderReaction('yes');
 
-// Unlock audio during the Yes tap, but wait for the GIF before playing it.
+// Unlock on the Yes tap. The screen reveal, not the full GIF download, starts playback.
 let stopReactionMusic = () => {};
-async function prepareReactionMusic(photo){
-  if (!window.AudioContext) return;
-  const context = new AudioContext();
+function prepareReactionMusic(){
+  const retry = $('#reactionSound');
+  let context;
+  try { context = new AudioContext(); } catch { return; }
+  // iOS can silence the default Web Audio session with the ringer switch.
+  const session = navigator.audioSession;
+  const previousType = session?.type;
+  if (session){
+    try { session.type = 'playback'; } catch { /* Optional on older Safari. */ }
+  }
   const gain = context.createGain();
   gain.gain.value = .48;
   gain.connect(context.destination);
+  let revealed = false, failed = false, track;
+  function updateSound(){
+    if (!revealed) return;
+    retry.hidden = !failed && context.state === 'running';
+    retry.textContent = failed ? 'Retry sound' : 'Tap for sound';
+    if (track && retry.hidden){
+      track.start();
+      track = null;
+    }
+  }
+  async function loadTrack(){
+    failed = false;
+    try {
+      const response = await fetch('assets/speechless.mp3');
+      if (!response.ok) throw new Error('Audio unavailable');
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      track = context.createBufferSource();
+      track.buffer = buffer;
+      track.loop = true;
+      track.connect(gain);
+    } catch {
+      failed = true;
+    }
+    updateSound();
+  }
+  function resume(){
+    context.resume().then(updateSound, updateSound);
+    if (failed) loadTrack();
+    updateSound();
+  }
+  context.onstatechange = updateSound;
+  retry.onclick = resume;
   const syncVisibility = () => {
     if (document.hidden) context.suspend().catch(() => {});
-    else context.resume().catch(() => {});
+    else resume();
   };
   document.addEventListener('visibilitychange', syncVisibility);
   stopReactionMusic = () => {
+    revealed = false;
+    retry.hidden = true;
+    retry.onclick = null;
+    context.onstatechange = null;
     document.removeEventListener('visibilitychange', syncVisibility);
     stopReactionMusic = () => {};
     gain.gain.setValueAtTime(gain.gain.value, context.currentTime);
     gain.gain.linearRampToValueAtTime(0, context.currentTime + .18);
-    setTimeout(() => context.close().catch(() => {}), 200);
+    setTimeout(() => {
+      context.close().catch(() => {});
+      if (session && session.type === 'playback' && previousType){
+        try { session.type = previousType; } catch { /* Best effort. */ }
+      }
+    }, 200);
   };
-
-  try {
-    const ready = new Promise((resolve, reject) => {
-      photo.addEventListener('load', resolve, {once:true});
-      photo.addEventListener('error', reject, {once:true});
-    });
-    const audio = fetch('assets/speechless.mp3')
-      .then(response => response.arrayBuffer())
-      .then(bytes => context.decodeAudioData(bytes));
-    const [buffer] = await Promise.all([audio, ready, context.resume()]);
-    if (current !== 's2') return;
-    const track = context.createBufferSource();
-    track.buffer = buffer;
-    track.loop = true;
-    track.connect(gain);
-    track.start();
-  } catch {
-    // The invitation still works if audio is unavailable.
-    stopReactionMusic();
-  }
+  resume();
+  loadTrack();
+  return () => { revealed = true; updateSound(); };
 }
 
 function accept(answer){
@@ -1103,7 +1136,7 @@ function accept(answer){
   }
   // Fetch during the celebration, then start the GIF when the photo appears.
   const photo = $('.print img');
-  prepareReactionMusic(photo).catch(() => {});
+  const startMusic = prepareReactionMusic();
   const preload = document.createElement('link');
   preload.rel = 'preload';
   preload.as = 'image';
@@ -1117,6 +1150,7 @@ function accept(answer){
     document.body.classList.remove('celebrating');
     document.body.classList.add('answered');
     go('s2');
+    startMusic?.();
   }, delay || 220);
 }
 yesBtn.addEventListener('click', () => accept('yes'));
@@ -1129,12 +1163,12 @@ const today = new Date(); today.setHours(0,0,0,0);
 const iso = d => new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fromIso = v => { const [y,m,d] = v.split('-').map(Number); return new Date(y, m-1, d); };
 const todayIso = iso(today);
-/* the only dates on offer: 22 Dec → 5 Jan, this season or the next.
-   `today` is midnight-normalised above, so the Jan 5 comparison is exact. */
+// Stay in the same season through the final January date, inclusive.
 function seasonWindow(now){
-  const earlyJanuary = now.getMonth() === 0 && now.getDate() <= 5;
+  const lastJanuaryDay = 10;
+  const earlyJanuary = now.getMonth() === 0 && now.getDate() <= lastJanuaryDay;
   const year = now.getFullYear() - (earlyJanuary ? 1 : 0);
-  return { start:new Date(year, 11, 22), end:new Date(year + 1, 0, 5) };
+  return { start:new Date(year, 11, 22), end:new Date(year + 1, 0, lastJanuaryDay) };
 }
 const WIN = seasonWindow(today);
 
@@ -1145,9 +1179,7 @@ const shortDate  = v => fromIso(v).toLocaleDateString(undefined, { weekday:'shor
 /* selected = highlighted + announced, the same way everywhere */
 const press = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
 
-/* 22 Dec → 5 Jan as cards — the only dates on offer (15 of them; any already
-   past are shown disabled so the window itself never shifts). Several can be
-   picked at once; tapping a picked day again unticks it. */
+/* Keep past dates visible but disabled. Multiple dates can be selected. */
 const daysEl = $('#days'), flexibleDate = $('#flexibleDate');
 const daysTrack = $('.days-track', daysEl);
 const dateRing = `<svg class="date-ring" aria-hidden="true" viewBox="0 0 60 56" preserveAspectRatio="none">` +
